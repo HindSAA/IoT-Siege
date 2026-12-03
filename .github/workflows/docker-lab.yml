@@ -1,0 +1,47 @@
+name: docker-lab
+
+on:
+  pull_request:
+    branches: [develop]
+    paths: ["docker-lab/**"]
+  push:
+    branches: [develop]
+    paths: ["docker-lab/**"]
+
+jobs:
+  lab-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check compose file
+        working-directory: docker-lab
+        run: |
+          cp env.example .env
+          docker compose config -q
+
+      - name: Build and start the lab
+        working-directory: docker-lab
+        run: |
+          docker compose up -d --build
+          sleep 3
+          docker compose ps
+
+      - name: Scan - camera must expose telnet
+        run: |
+          sudo apt-get install -y nmap
+          nmap -p 23,80 172.28.56.23 | tee scan1.txt
+          grep -q "23/tcp open" scan1.txt
+
+      - name: Fix - disable telnet and re-scan
+        working-directory: docker-lab
+        run: |
+          CAMERA_TELNET_ON=0 docker compose up -d camera
+          sleep 3
+          nmap -p 23,80 172.28.56.23 | tee ../scan2.txt
+          grep -q "23/tcp closed" ../scan2.txt
+
+      - name: Stop the lab
+        if: always()
+        working-directory: docker-lab
+        run: docker compose down
