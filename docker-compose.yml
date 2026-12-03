@@ -1,1 +1,3 @@
-
+services:
+  # IoT lab services will be configured here.
+  # Add containers as the team implements the lab.
