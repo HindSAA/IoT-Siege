@@ -1,0 +1,37 @@
+
+name: iot-siege
+services:
+  router:
+    build:
+      context: ./lab
+      dockerfile: router/Dockerfile
+    image: iot-siege/router:0.1
+    container_name: hq-router
+    environment:
+      DEVICE_NAME: HQ-router
+      TELNET_ON: ${ROUTER_TELNET_ON:-0}
+      ADMIN_PASS: ${ROUTER_ADMIN_PASS:-admin}
+    networks:
+      lab:
+        ipv4_address: ${LAB_NET:-172.28.56}.1
+  camera:
+    build:
+      context: ./lab
+      dockerfile: camera/Dockerfile
+    image: iot-siege/camera:0.1
+    container_name: watchtower-camera
+    environment:
+      DEVICE_NAME: Watchtower-camera
+      TELNET_ON: ${CAMERA_TELNET_ON:-1}
+      ADMIN_PASS: ${CAMERA_ADMIN_PASS:-admin}
+    networks:
+      lab:
+        ipv4_address: ${LAB_NET:-172.28.56}.23
+networks:
+  lab:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${LAB_NET:-172.28.56}.0/24
+          gateway: ${LAB_NET:-172.28.56}.254
