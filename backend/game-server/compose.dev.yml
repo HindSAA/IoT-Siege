@@ -1,0 +1,13 @@
+services:
+  game-server:
+    build: .
+    image: iot-siege/game-server:dev
+    container_name: game-server-dev
+    user: root
+    ports:
+      - "18080:18080"
+    volumes:
+      - ./app:/srv/app
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--reload"]
