@@ -30,7 +30,7 @@ jobs:
       - name: Scan - camera must expose telnet
         run: |
           sudo apt-get install -y nmap
-          nmap -p 23,80 172.28.56.23 | tee scan1.txt
+          nmap -p 23,80 172.28.56.12 | tee scan1.txt
           grep -q "23/tcp open" scan1.txt
 
       - name: Fix - disable telnet and re-scan
@@ -38,7 +38,7 @@ jobs:
         run: |
           CAMERA_TELNET_ON=0 docker compose up -d camera
           sleep 3
-          nmap -p 23,80 172.28.56.23 | tee ../scan2.txt
+          nmap -p 23,80 172.28.56.12 | tee ../scan2.txt
           grep -q "23/tcp closed" ../scan2.txt
 
       - name: Stop the lab
