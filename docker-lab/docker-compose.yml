@@ -1,4 +1,3 @@
-
 name: iot-siege
 services:
   router:
@@ -8,12 +7,13 @@ services:
     image: iot-siege/router:0.1
     container_name: hq-router
     environment:
-      DEVICE_NAME: HQ-router
-      TELNET_ON: ${ROUTER_TELNET_ON:-0}
-      ADMIN_PASS: ${ROUTER_ADMIN_PASS:-admin}
+      DEVICE_NAME: HQ
+      ADMIN_PASS: ${ROUTER_ADMIN_PASS}
+      TELNET_ON: ${ROUTER_TELNET_ON}
+      DNS_ON: "1"
     networks:
       lab:
-        ipv4_address: ${LAB_NET:-172.28.56}.1
+        ipv4_address: ${LAB_NET}.1
   camera:
     build:
       context: ./lab
@@ -21,17 +21,45 @@ services:
     image: iot-siege/camera:0.1
     container_name: watchtower-camera
     environment:
-      DEVICE_NAME: Watchtower-camera
-      TELNET_ON: ${CAMERA_TELNET_ON:-1}
-      ADMIN_PASS: ${CAMERA_ADMIN_PASS:-admin}
+      DEVICE_NAME: Watchtower
+      ADMIN_PASS: ${CAMERA_ADMIN_PASS}
+      TELNET_ON: ${CAMERA_TELNET_ON}
     networks:
       lab:
-        ipv4_address: ${LAB_NET:-172.28.56}.23
+        ipv4_address: ${LAB_NET}.12
+  plug:
+    build:
+      context: ./lab
+      dockerfile: plug/Dockerfile
+    image: iot-siege/plug:0.1
+    container_name: powerstation-plug
+    environment:
+      DEVICE_NAME: Power station
+      ADMIN_PASS: ${PLUG_ADMIN_PASS}
+      TELNET_ON: ${PLUG_TELNET_ON}
+    networks:
+      lab:
+        ipv4_address: ${LAB_NET}.13
+  speaker:
+    build:
+      context: ./lab
+      dockerfile: speaker/Dockerfile
+    image: iot-siege/speaker:0.1
+    container_name: radiotower-speaker
+    environment:
+      DEVICE_NAME: Radio tower
+      ADMIN_PASS: ${SPEAKER_ADMIN_PASS}
+      TELNET_ON: "0"
+      SSH_ON: ${SPEAKER_SSH_ON}
+    networks:
+      lab:
+        ipv4_address: ${LAB_NET}.14
 networks:
   lab:
+    name: iot_lab
     driver: bridge
     internal: true
     ipam:
       config:
-        - subnet: ${LAB_NET:-172.28.56}.0/24
-          gateway: ${LAB_NET:-172.28.56}.254
+        - subnet: ${LAB_NET}.0/24
+          gateway: ${LAB_NET}.254
