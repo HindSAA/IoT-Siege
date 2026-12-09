@@ -16,6 +16,7 @@ These are editable SVG artboards for Figma import. They define the visual layer 
 
 - **Visual system** — [00_visual_system.svg](./00_visual_system.svg)
 - **Gallery** — [preview.html](./preview.html)
+- **Screen-to-state handoff** — [screen_contract.json](./screen_contract.json)
 
 ## Visual rules
 
