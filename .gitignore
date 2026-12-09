@@ -29,3 +29,6 @@ UserSettings/
 Thumbs.db
 
 #this prevents generated files, local envirenments, and secrets from accidentally being committed
+# Security Engine generated files
+backend/security-engine/__pycache__/
+backend/security-engine/scans/*.xml
