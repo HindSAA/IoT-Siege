@@ -1,0 +1,63 @@
+{
+  "title": "IoT Siege - Member 4 to Member 3 AR asset handoff",
+  "units": "meters",
+  "up_axis": "Z in Blender; exported glTF uses Y-up conversion",
+  "front_axis": "-Y",
+  "assets": [
+    {
+      "name": "Router_Device",
+      "category": "device",
+      "dimensions_m": [
+        1.35,
+        0.78,
+        1.18
+      ],
+      "collection": "Router_Device",
+      "file": "Router_Device.glb"
+    },
+    {
+      "name": "IP_Camera",
+      "category": "device",
+      "dimensions_m": [
+        0.92,
+        0.72,
+        0.78
+      ],
+      "collection": "IP_Camera",
+      "file": "IP_Camera.glb"
+    },
+    {
+      "name": "Smart_Plug",
+      "category": "device",
+      "dimensions_m": [
+        0.6,
+        0.56,
+        0.75
+      ],
+      "collection": "Smart_Plug",
+      "file": "Smart_Plug.glb"
+    },
+    {
+      "name": "Smart_Speaker",
+      "category": "device",
+      "dimensions_m": [
+        0.78,
+        0.72,
+        1.02
+      ],
+      "collection": "Smart_Speaker",
+      "file": "Smart_Speaker.glb"
+    },
+    {
+      "name": "Port_House_Fortress",
+      "category": "fortress",
+      "dimensions_m": [
+        2.2,
+        1.45,
+        1.92
+      ],
+      "collection": "Port_House_Fortress",
+      "file": "Port_House_Fortress.glb"
+    }
+  ]
+}
