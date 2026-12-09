@@ -1,7 +1,7 @@
 # Member 4 AR models
 
-These five GLB visuals are provided for Member 3's AR placement work: Router/HQ, IP camera/Watchtower, smart plug/Power Station, smart speaker/Radio Tower, and the port house fortress.
+This folder contains the four IoT device models and the port-house fortress for Member 3's AR placement work.
 
-The Unity project uses glTFast (`com.unity.cloud.gltfast`) so Unity can import the GLB assets. The source art, all 15 models, Blender master, and UI screens are in `docs/member4-3d-ui/`. Use the manifest for exported dimensions and axis metadata; adjust scale to the physical target in Member 3's AR anchoring work.
+In Unity, open the `IoT Siege` menu and choose **Build Member 4 Visual Showcase** for a separate preview scene of all 15 Member 4 GLB assets. Imported animation clips are assigned a looping showcase controller when available. The showcase scene is not added to the game's build scenes.
 
-Member 3 still owns anchors, shared placement, tap targets, and AR interactions. These files provide the visual models only.
+The source art, Blender master, all 15 models, and UI screens are in `docs/member4-3d-ui/`. Adjust scale against the real AR targets in Member 3's anchor workflow. Member 3 owns anchors and interactions; these files provide visual assets only.
