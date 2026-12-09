@@ -4,6 +4,8 @@
 
 - Five AR placement models, the manifest and five generated drag-and-drop prefabs are in the shared `develop` branch.
 - Ten visual-effect and gameplay-support models are in `unity/Assets/Models/Member4_Visuals/`.
+- Seven reusable Unity `ParticleSystem` prefabs are in `unity/Assets/Prefabs/Member4_VFX/`: smoke, sparks, swarm pulse, shield pulse, ghost reveal, firewall activation and captured-flag burst.
+- The six one-shot effects destroy themselves after playback; stop the looping swarm effect when its gameplay event ends. They share the URP particle material in `unity/Assets/Materials/Member4_VFX/`.
 - The 15-model showcase was generated in Unity and displays all 15 imported models.
 - Nine mobile UI artboards, a visual-system sheet and a gallery are in `docs/member4-3d-ui/UI/`.
 - `UI/screen_contract.json` maps each artboard to the game data it should display and the states the UI needs.
@@ -24,6 +26,7 @@
 3. Bind timers, credits, health, card costs, scan/CVE values, reports and results to the actual game/server state.
 4. Keep unavailable/locked states explicit and preserve the shared visual system.
 5. Run the screens through the phases on a phone and send any clipping or contrast issues to Member 4.
+6. Instantiate the Member 4 VFX prefabs on the matching authoritative game events; stop `Swarm_Pulse` when that event ends.
 
 ## Demo capture plan
 
