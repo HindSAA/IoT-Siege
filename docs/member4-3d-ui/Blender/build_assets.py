@@ -385,6 +385,18 @@ def make_swarm(position=(0, 0, 0)):
             sphere("Swarm rotor", (x + math.cos(theta) * 0.21, y + math.sin(theta) * 0.19, z + 0.035), (0.09, 0.035, 0.018), MID, 8, 5)
     ico("Swarm signal core", (0, 0, 0.62), (0.24, 0.24, 0.24), light, 1)
     torus("Swarm radius ring", (0, 0, 0.08), 1.28, 0.018, material("Swarm Ring", RED, emission=0.25))
+    # The swarm drifts as one visual attack cue; it performs no network action.
+    animate(CURRENT_ROOT, [
+        (1, Vector(position)),
+        (16, Vector(position) + Vector((-0.12, 0, 0.06))),
+        (31, Vector(position) + Vector((0.15, 0, 0.14))),
+        (46, Vector(position) + Vector((-0.08, 0, 0.18))),
+        (60, Vector(position)),
+    ])
+    for frame, angle in ((1, 0), (16, math.radians(6)), (31, math.radians(-5)), (46, math.radians(4)), (60, 0)):
+        CURRENT_ROOT.rotation_euler[2] = angle
+        CURRENT_ROOT.keyframe_insert(data_path="rotation_euler", frame=frame)
+    CURRENT_ROOT.rotation_euler[2] = 0
     finish_asset()
 
 
@@ -435,6 +447,18 @@ def make_firewall(position=(0, 0, 0)):
         box("Firewall scan line", (0, -0.075, z), (2.0, 0.018, 0.025), edge, 0.006)
     for x in (-0.84, -0.42, 0, 0.42, 0.84):
         sphere("Firewall packet node", (x, -0.11, 0.82 + 0.22 * math.sin(x * 5)), (0.045, 0.03, 0.045), CYAN, 8, 5)
+    spark_mat = material("Firewall Sparks", (1.0, 0.60, 0.20, 1), emission=0.85)
+    for i in range(6):
+        x = -0.9 + i * 0.36
+        z = 0.24 + (i % 3) * 0.40
+        spark = ico("Firewall spark", (x, -0.18, z), (0.035, 0.035, 0.035), spark_mat, 1)
+        base = spark.location.copy()
+        pulse = ((1, 1.0), (12, 0.65), (24, 0.20), (36, 1.0), (48, 0.55), (60, 1.0))
+        for frame, factor in pulse:
+            spark.location = base + Vector((0.12 * math.sin(frame * 0.16 + i), 0, 0.12 * math.cos(frame * 0.13 + i)))
+            spark.scale = (0.035 * factor, 0.035 * factor, 0.035 * factor)
+            spark.keyframe_insert(data_path="location", frame=frame)
+            spark.keyframe_insert(data_path="scale", frame=frame)
     for frame, x in ((1, -0.08), (30, 0.08), (60, -0.08)):
         CURRENT_ROOT.location.x = position[0] + x
         CURRENT_ROOT.keyframe_insert(data_path="location", frame=frame)
@@ -525,7 +549,24 @@ def make_captured(position=(0, 0, 0)):
     # Smoke is a small stylized puff trail, not a simulation.
     smoke = material("Captured Smoke", (0.40, 0.45, 0.52, 0.40), alpha=0.40)
     for i in range(5):
-        sphere("Captured smoke puff", (-0.30 + 0.08 * i, 0.15, 0.46 + i * 0.18), (0.13 + i * 0.018, 0.12 + i * 0.014, 0.14 + i * 0.01), smoke, 10, 6)
+        puff = sphere("Captured smoke puff", (-0.30 + 0.08 * i, 0.15, 0.46 + i * 0.18), (0.13 + i * 0.018, 0.12 + i * 0.014, 0.14 + i * 0.01), smoke, 10, 6)
+        base_location = puff.location.copy()
+        base_scale = puff.scale.copy()
+        for frame, rise, size in ((1, 0, 1), (16, 0.18, 1.10), (31, 0.32, 0.94), (46, 0.17, 1.12), (60, 0, 1)):
+            puff.location = base_location + Vector((0.035 * math.sin(frame * 0.12 + i), 0, rise))
+            puff.scale = base_scale * size
+            puff.keyframe_insert(data_path="location", frame=frame)
+            puff.keyframe_insert(data_path="scale", frame=frame)
+    spark = material("Capture Sparks", (1.0, 0.32, 0.14, 1), emission=0.9)
+    for i in range(4):
+        x = -0.38 + i * 0.25
+        ember = ico("Capture ember", (x, -0.43, 0.31), (0.025, 0.025, 0.025), spark, 1)
+        base = ember.location.copy()
+        for frame, lift, size in ((1, 0, 0.7), (10, 0.12, 1.0), (20, 0.25, 0.2), (30, 0.02, 0.8), (40, 0.17, 0.35), (60, 0, 0.7)):
+            ember.location = base + Vector((0.025 * math.sin(frame * 0.2 + i), 0, lift))
+            ember.scale = (0.025 * size, 0.025 * size, 0.025 * size)
+            ember.keyframe_insert(data_path="location", frame=frame)
+            ember.keyframe_insert(data_path="scale", frame=frame)
     torus("Capture status ring", (0, 0, 0.04), 0.72, 0.025, red_glow)
     finish_asset()
 

@@ -1,6 +1,6 @@
 # Member 4 AR models
 
-This folder contains the four IoT device models and the port-house fortress for Member 3's AR placement work.
+This folder contains the four IoT device models and the port-house fortress for Member 3's AR placement work. The ten visual-effect, drone, recon, and hiding-spot assets are in the neighboring `Member4_Visuals` folder.
 
 In Unity, open the `IoT Siege` menu and choose **Build Member 4 Visual Showcase** for a separate preview scene of all 15 Member 4 GLB assets. Imported animation clips are assigned a looping showcase controller when available. The showcase scene is not added to the game's build scenes.
 
