@@ -7,4 +7,4 @@ COPY app ./app
 RUN useradd --create-home --uid 10001 gameserver
 USER gameserver
 EXPOSE 18080
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--ws-max-size", "65536", "--no-server-header"]
