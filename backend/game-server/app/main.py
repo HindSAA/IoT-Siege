@@ -3,8 +3,10 @@ import hmac
 import json
 import os
 import time
+from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, status
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.fake_state import GHOST_IDS, build_fake_state
 
@@ -29,6 +31,30 @@ if TOKENS["blue"] == TOKENS["red"]:
     raise RuntimeError("BLUE_TOKEN and RED_TOKEN must be different")
 
 STATE = build_fake_state()
+
+BOTH = {"blue", "red"}
+
+RULES = {
+    "ready": (BOTH, {"lobby"}),
+    "place_device": ({"blue"}, {"build"}),
+    "buy_protection": ({"blue"}, {"build"}),
+    "confirm_device": ({"blue"}, {"build"}),
+    "hide_device": ({"blue"}, {"hide"}),
+    "end_phase": ({"blue"}, {"build", "hide"}),
+    "play_card": ({"red"}, {"recon", "battle"}),
+    "reveal_device": ({"red"}, {"recon", "battle"}),
+    "apply_defence": ({"blue"}, {"battle"}),
+    "request_state": (BOTH, None),
+}
+
+
+class ActionMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["action"]
+    request_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    action: Literal[tuple(RULES)]
+    data: dict
 
 
 @app.get("/health")
@@ -79,6 +105,7 @@ class Player:
         self.websocket = websocket
         self.seq = 0
         self.role = None
+        self.seen_requests = set()
 
 
 async def send_to(player, msg_type, data):
@@ -100,6 +127,38 @@ async def receive_from(player):
 
 def for_log(text):
     return repr(text[:200])
+
+
+def describe(error):
+    first = error.errors()[0]
+    field = ".".join(str(part) for part in first["loc"]) or "message"
+    return f"Invalid {field}: {first['msg']}"[:120]
+
+
+async def fail(player, request_id, code, message):
+    await send_to(player, "error", {"request_id": request_id, "code": code, "message": message})
+
+
+async def handle_action(player, text):
+    try:
+        msg = ActionMessage.model_validate_json(text)
+    except ValidationError as error:
+        await fail(player, None, "bad_request", describe(error))
+        return
+    if msg.request_id in player.seen_requests:
+        await fail(player, msg.request_id, "bad_request", "request_id already used")
+        return
+    player.seen_requests.add(msg.request_id)
+    roles, phases = RULES[msg.action]
+    if player.role not in roles:
+        await fail(player, msg.request_id, "wrong_role", f"{player.role} cannot do {msg.action}")
+        return
+    if phases is not None and STATE["phase"] not in phases:
+        await fail(player, msg.request_id, "wrong_phase", f"{msg.action} is not allowed during {STATE['phase']}")
+        return
+    await send_to(player, "ack", {"request_id": msg.request_id})
+    if msg.action == "request_state":
+        await send_to(player, "state", view_for(player.role, STATE))
 
 
 @app.websocket("/ws")
@@ -133,9 +192,9 @@ async def ws_endpoint(websocket: WebSocket):
         while True:
             text = await receive_from(player)
             if text is None:
-                await send_to(player, "error", {"code": "bad_request", "message": "Messages must be text"})
+                await fail(player, None, "bad_request", "Messages must be text")
                 continue
             print(f"{player.role} sent: {for_log(text)}")
-            await send_to(player, "ack", {})
+            await handle_action(player, text)
     except WebSocketDisconnect:
         print(f"{player.role or 'unknown player'} disconnected")
