@@ -3,12 +3,13 @@ import hmac
 import json
 import os
 import time
-from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, status
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
-from app.fake_state import GHOST_IDS, build_fake_state
+from app.actions import RULES, ActionMessage
+from app.fake_state import build_fake_state
+from app.game import EFFECTS, view_for
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -32,30 +33,6 @@ if TOKENS["blue"] == TOKENS["red"]:
 
 STATE = build_fake_state()
 
-BOTH = {"blue", "red"}
-
-RULES = {
-    "ready": (BOTH, {"lobby"}),
-    "place_device": ({"blue"}, {"build"}),
-    "buy_protection": ({"blue"}, {"build"}),
-    "confirm_device": ({"blue"}, {"build"}),
-    "hide_device": ({"blue"}, {"hide"}),
-    "end_phase": ({"blue"}, {"build", "hide"}),
-    "play_card": ({"red"}, {"recon", "battle"}),
-    "reveal_device": ({"red"}, {"recon", "battle"}),
-    "apply_defence": ({"blue"}, {"battle"}),
-    "request_state": (BOTH, None),
-}
-
-
-class ActionMessage(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    type: Literal["action"]
-    request_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
-    action: Literal[tuple(RULES)]
-    data: dict
-
 
 @app.get("/health")
 async def health():
@@ -76,28 +53,6 @@ def find_role(token):
         if hmac.compare_digest(token.encode(), expected.encode()):
             return role
     return None
-
-
-def view_for(role, state):
-    if role == "blue":
-        return state
-    devices = []
-    ghosts = []
-    for dev in state["devices"]:
-        if not dev["discovered"]:
-            continue
-        if dev["hidden_in"] is not None and not dev["revealed"]:
-            ghosts.append({"ghost_id": GHOST_IDS[dev["id"]], "position": dev["position"]})
-            continue
-        devices.append({key: value for key, value in dev.items() if key != "protections"})
-    visible = {dev["id"] for dev in devices}
-    red_view = dict(state)
-    red_view["devices"] = devices
-    red_view["ghosts"] = ghosts
-    red_view["firewall"] = [rule for rule in state["firewall"] if set(rule["between"]) <= visible]
-    red_view["attacks"] = [attack for attack in state["attacks"] if attack["device_id"] in visible]
-    red_view["fixes"] = [fix for fix in state["fixes"] if fix["device_id"] in visible]
-    return red_view
 
 
 class Player:
@@ -129,9 +84,11 @@ def for_log(text):
     return repr(text[:200])
 
 
-def describe(error):
+def describe(error, prefix=None):
     first = error.errors()[0]
-    field = ".".join(str(part) for part in first["loc"]) or "message"
+    parts = [prefix] if prefix else []
+    parts += [str(part) for part in first["loc"]]
+    field = ".".join(parts) or "message"
     return f"Invalid {field}: {first['msg']}"[:120]
 
 
@@ -149,15 +106,27 @@ async def handle_action(player, text):
         await fail(player, msg.request_id, "bad_request", "request_id already used")
         return
     player.seen_requests.add(msg.request_id)
-    roles, phases = RULES[msg.action]
+    roles, phases, data_model = RULES[msg.action]
     if player.role not in roles:
         await fail(player, msg.request_id, "wrong_role", f"{player.role} cannot do {msg.action}")
         return
     if phases is not None and STATE["phase"] not in phases:
         await fail(player, msg.request_id, "wrong_phase", f"{msg.action} is not allowed during {STATE['phase']}")
         return
+    try:
+        data = data_model.model_validate(msg.data)
+    except ValidationError as error:
+        await fail(player, msg.request_id, "bad_request", describe(error, "data"))
+        return
+    effect = EFFECTS.get(msg.action)
+    if effect is not None:
+        problem = effect(STATE, data)
+        if problem is not None:
+            code, text = problem
+            await fail(player, msg.request_id, code, text)
+            return
     await send_to(player, "ack", {"request_id": msg.request_id})
-    if msg.action == "request_state":
+    if effect is not None or msg.action == "request_state":
         await send_to(player, "state", view_for(player.role, STATE))
 
 
