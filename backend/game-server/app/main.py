@@ -15,6 +15,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
 MIN_TOKEN_LENGTH = 32
+MAX_CONNECTIONS = 8
 
 
 def load_token(name):
@@ -32,6 +33,8 @@ if TOKENS["blue"] == TOKENS["red"]:
     raise RuntimeError("BLUE_TOKEN and RED_TOKEN must be different")
 
 STATE = build_fake_state()
+CONNECTED = {}
+open_connections = 0
 
 
 @app.get("/health")
@@ -61,11 +64,42 @@ class Player:
         self.seq = 0
         self.role = None
         self.seen_requests = set()
+        self.lock = asyncio.Lock()
 
 
 async def send_to(player, msg_type, data):
-    player.seq += 1
-    await player.websocket.send_text(envelope(msg_type, player.seq, data))
+    async with player.lock:
+        player.seq += 1
+        await player.websocket.send_text(envelope(msg_type, player.seq, data))
+
+
+async def broadcast_state():
+    for player in list(CONNECTED.values()):
+        try:
+            await send_to(player, "state", view_for(player.role, STATE))
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+
+
+async def join(player):
+    old = CONNECTED.get(player.role)
+    CONNECTED[player.role] = player
+    if old is not None:
+        print(f"{player.role} reconnected, closing the old connection")
+        try:
+            await old.websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Replaced by a new connection")
+        except RuntimeError:
+            pass
+    STATE["players"][player.role]["connected"] = True
+    await broadcast_state()
+
+
+async def leave(player):
+    if player.role is None or CONNECTED.get(player.role) is not player:
+        return
+    del CONNECTED[player.role]
+    STATE["players"][player.role]["connected"] = False
+    await broadcast_state()
 
 
 async def reject(player, code, message):
@@ -126,12 +160,19 @@ async def handle_action(player, text):
             await fail(player, msg.request_id, code, text)
             return
     await send_to(player, "ack", {"request_id": msg.request_id})
-    if effect is not None or msg.action == "request_state":
+    if effect is not None:
+        await broadcast_state()
+    elif msg.action == "request_state":
         await send_to(player, "state", view_for(player.role, STATE))
 
 
 @app.websocket("/ws")
 async def ws_endpoint(websocket: WebSocket):
+    global open_connections
+    if open_connections >= MAX_CONNECTIONS:
+        await websocket.close(code=status.WS_1013_TRY_AGAIN_LATER)
+        return
+    open_connections += 1
     await websocket.accept()
     player = Player(websocket)
     try:
@@ -157,7 +198,7 @@ async def ws_endpoint(websocket: WebSocket):
             return
         print(f"{player.role} connected")
         await send_to(player, "ack", {"role": player.role})
-        await send_to(player, "state", view_for(player.role, STATE))
+        await join(player)
         while True:
             text = await receive_from(player)
             if text is None:
@@ -167,3 +208,6 @@ async def ws_endpoint(websocket: WebSocket):
             await handle_action(player, text)
     except WebSocketDisconnect:
         print(f"{player.role or 'unknown player'} disconnected")
+    finally:
+        open_connections -= 1
+        await leave(player)

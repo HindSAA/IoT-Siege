@@ -61,7 +61,7 @@ def build_fake_state():
                 scanned,
             ),
             device(
-                "camera", "Watchtower", "172.28.56.23", "blue",
+                "camera", "Watchtower", "172.28.56.12", "blue",
                 {"x": 0.6, "y": 0.0, "z": -1.2, "rot_y": 90},
                 "clock", True,
                 {"password_changed": False, "telnet_off": False, "firmware_updated": False, "stream_auth": False},
@@ -73,7 +73,7 @@ def build_fake_state():
                 scanned,
             ),
             device(
-                "plug", "Power station", "172.28.56.30", "red",
+                "plug", "Power station", "172.28.56.13", "red",
                 {"x": -0.5, "y": 0.0, "z": -0.8, "rot_y": 0},
                 None, True,
                 {"password_changed": False, "telnet_off": False, "firmware_updated": False, "stream_auth": False},
@@ -85,7 +85,7 @@ def build_fake_state():
                 health=40,
             ),
             device(
-                "speaker", "Radio tower", "172.28.56.40", "blue",
+                "speaker", "Radio tower", "172.28.56.14", "blue",
                 {"x": -0.9, "y": 0.4, "z": -1.5, "rot_y": 180},
                 "potted plant", False,
                 {"password_changed": False, "telnet_off": False, "firmware_updated": False, "stream_auth": False},
