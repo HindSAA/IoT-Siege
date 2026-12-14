@@ -1,0 +1,132 @@
+[
+    {
+        "ip": "172.28.56.1",
+        "ports": [
+            {
+                "port": 23,
+                "service": "telnet",
+                "version": "BusyBox telnetd",
+                "state": "open",
+                "risk": "red",
+                "weaknesses": [
+                    "factory_login"
+                ],
+                "cves": []
+            },
+            {
+                "port": 53,
+                "service": "dns",
+                "version": "dnsmasq 2.90",
+                "state": "open",
+                "risk": "green",
+                "weaknesses": [],
+                "cves": []
+            },
+            {
+                "port": 80,
+                "service": "http",
+                "version": null,
+                "state": "open",
+                "risk": "amber",
+                "weaknesses": [
+                    "plain_http"
+                ],
+                "cves": []
+            }
+        ],
+        "scanned_at": 1796853905736
+    },
+    {
+        "ip": "172.28.56.12",
+        "ports": [
+            {
+                "port": 23,
+                "service": "telnet",
+                "version": "BusyBox telnetd",
+                "state": "open",
+                "risk": "red",
+                "weaknesses": [
+                    "factory_login"
+                ],
+                "cves": []
+            },
+            {
+                "port": 80,
+                "service": "http",
+                "version": null,
+                "state": "open",
+                "risk": "amber",
+                "weaknesses": [
+                    "plain_http"
+                ],
+                "cves": []
+            },
+            {
+                "port": 554,
+                "service": "rtsp",
+                "version": null,
+                "state": "closed",
+                "risk": "green",
+                "weaknesses": [],
+                "cves": []
+            }
+        ],
+        "scanned_at": 1796853905736
+    },
+    {
+        "ip": "172.28.56.13",
+        "ports": [
+            {
+                "port": 23,
+                "service": "telnet",
+                "version": "BusyBox telnetd",
+                "state": "open",
+                "risk": "red",
+                "weaknesses": [
+                    "factory_login"
+                ],
+                "cves": []
+            },
+            {
+                "port": 80,
+                "service": "http",
+                "version": null,
+                "state": "open",
+                "risk": "amber",
+                "weaknesses": [
+                    "plain_http"
+                ],
+                "cves": []
+            }
+        ],
+        "scanned_at": 1796853905736
+    },
+    {
+        "ip": "172.28.56.14",
+        "ports": [
+            {
+                "port": 22,
+                "service": "ssh",
+                "version": "OpenSSH 9.7",
+                "state": "open",
+                "risk": "red",
+                "weaknesses": [
+                    "factory_login"
+                ],
+                "cves": []
+            },
+            {
+                "port": 80,
+                "service": "http",
+                "version": null,
+                "state": "open",
+                "risk": "amber",
+                "weaknesses": [
+                    "plain_http"
+                ],
+                "cves": []
+            }
+        ],
+        "scanned_at": 1796853905736
+    }
+]
