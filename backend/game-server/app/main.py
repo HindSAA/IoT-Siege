@@ -3,15 +3,14 @@ import hmac
 import json
 import os
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, status
 from pydantic import ValidationError
 
 from app.actions import RULES, ActionMessage
 from app.fake_state import build_fake_state
-from app.game import EFFECTS, view_for
-
-app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+from app.game import EFFECTS, now_ms, tick, view_for
 
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
 MIN_TOKEN_LENGTH = 32
@@ -35,6 +34,30 @@ if TOKENS["blue"] == TOKENS["red"]:
 STATE = build_fake_state()
 CONNECTED = {}
 open_connections = 0
+TICK_SECONDS = 0.5
+
+
+async def game_clock():
+    while True:
+        await asyncio.sleep(TICK_SECONDS)
+        try:
+            effects = []
+            if tick(STATE, now_ms(), effects):
+                await broadcast_state()
+            for effect in effects:
+                await broadcast_effect(effect)
+        except Exception as error:
+            print(f"game clock error: {error!r}")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    clock = asyncio.create_task(game_clock())
+    yield
+    clock.cancel()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.get("/health")
@@ -77,6 +100,23 @@ async def broadcast_state():
     for player in list(CONNECTED.values()):
         try:
             await send_to(player, "state", view_for(player.role, STATE))
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+
+
+def can_see(role, effect):
+    if role == "blue" or "device_id" not in effect:
+        return True
+    visible = {dev["id"] for dev in view_for("red", STATE)["devices"]}
+    return effect["device_id"] in visible
+
+
+async def broadcast_effect(effect):
+    for player in list(CONNECTED.values()):
+        if not can_see(player.role, effect):
+            continue
+        try:
+            await send_to(player, "effect", effect)
         except (WebSocketDisconnect, RuntimeError):
             pass
 
@@ -152,16 +192,19 @@ async def handle_action(player, text):
     except ValidationError as error:
         await fail(player, msg.request_id, "bad_request", describe(error, "data"))
         return
-    effect = EFFECTS.get(msg.action)
-    if effect is not None:
-        problem = effect(STATE, data)
+    action_effect = EFFECTS.get(msg.action)
+    effects = []
+    if action_effect is not None:
+        problem = action_effect(STATE, data, effects)
         if problem is not None:
             code, text = problem
             await fail(player, msg.request_id, code, text)
             return
     await send_to(player, "ack", {"request_id": msg.request_id})
-    if effect is not None:
+    if action_effect is not None:
         await broadcast_state()
+        for effect in effects:
+            await broadcast_effect(effect)
     elif msg.action == "request_state":
         await send_to(player, "state", view_for(player.role, STATE))
 

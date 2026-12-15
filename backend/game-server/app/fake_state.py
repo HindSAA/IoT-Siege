@@ -99,17 +99,7 @@ def build_fake_state():
             ),
         ],
         "firewall": [{"id": "fw-1", "between": ["plug", "speaker"]}],
-        "attacks": [
-            {
-                "id": "atk-1",
-                "card": "spy",
-                "device_id": "router",
-                "port": 80,
-                "started_at": now,
-                "lands_at": now + 15000,
-                "status": "pending",
-            }
-        ],
+        "attacks": [],
         "fixes": [],
         "winner": None,
     }

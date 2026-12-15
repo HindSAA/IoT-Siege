@@ -1,10 +1,16 @@
+import os
 import time
 
 from app.actions import CARD_COST, CARD_WEAKNESS, DEFENCE_COST
 from app.fake_state import GHOST_IDS
 
-ATTACK_DELAY_MS = 15000
+ATTACK_DELAY_MS = int(float(os.environ.get("ATTACK_DELAY_SECONDS", "15")) * 1000)
 QUARANTINE_MS = 20000
+ARTILLERY_DAMAGE = 30
+REFILL_EVERY_MS = {"red": 3000, "blue": 5000}
+RESOURCE = {"red": "energy", "blue": "credits"}
+
+next_refill = {}
 
 
 def now_ms():
@@ -47,7 +53,7 @@ def view_for(role, state):
     return red_view
 
 
-def play_card(state, data):
+def play_card(state, data, effects):
     red = state["players"]["red"]
     cost = CARD_COST[data.card]
     if data.card == "scout_drone":
@@ -96,7 +102,7 @@ def remove_weakness(dev, weakness):
                 port["cves"] = []
 
 
-def apply_defence(state, data):
+def apply_defence(state, data, effects):
     blue = state["players"]["blue"]
     cost = DEFENCE_COST[data.defence]
     dev = find_device(state, data.device_id)
@@ -125,6 +131,7 @@ def apply_defence(state, data):
         for attack in state["attacks"]:
             if attack["device_id"] == dev["id"] and attack["port"] == port["port"] and attack["status"] == "pending":
                 attack["status"] = "blocked"
+                effects.append({"effect": "attack_blocked", "attack_id": attack["id"], "device_id": dev["id"], "port": port["port"]})
     elif data.defence == "change_guards":
         dev["protections"]["password_changed"] = True
         remove_weakness(dev, "factory_login")
@@ -142,15 +149,66 @@ def apply_defence(state, data):
     elif data.defence == "quarantine":
         dev["status"] = "quarantined"
         dev["status_until"] = now_ms() + QUARANTINE_MS
+    fix_id = f"fix-{len(state['fixes']) + 1}"
     state["fixes"].append({
-        "id": f"fix-{len(state['fixes']) + 1}",
+        "id": fix_id,
         "defence": data.defence,
         "device_id": data.device_id,
         "port": data.port,
         "started_at": now_ms(),
         "status": "confirmed",
     })
+    effects.append({"effect": "fix_confirmed", "fix_id": fix_id, "device_id": data.device_id, "port": data.port})
     return None
+
+
+def land_attack(state, attack, effects):
+    attack["status"] = "landed"
+    dev = find_device(state, attack["device_id"])
+    if attack["card"] == "artillery":
+        dev["health"] = max(0, dev["health"] - ARTILLERY_DAMAGE)
+    else:
+        dev["owner"] = "red"
+    effects.append({"effect": "attack_landed", "attack_id": attack["id"], "device_id": dev["id"]})
+    if dev["id"] == "router" and dev["owner"] == "red" and state["winner"] is None:
+        state["winner"] = "red"
+        state["phase"] = "report"
+        state["phase_ends_at"] = None
+        effects.append({"effect": "match_over", "winner": "red"})
+
+
+def refill(state, now):
+    changed = False
+    for role, every in REFILL_EVERY_MS.items():
+        if role not in next_refill:
+            next_refill[role] = now + every
+        if now < next_refill[role]:
+            continue
+        next_refill[role] = now + every
+        player = state["players"][role]
+        key = RESOURCE[role]
+        if player[key] < player[f"{key}_max"]:
+            player[key] += 1
+            changed = True
+    return changed
+
+
+def tick(state, now, effects):
+    if state["winner"] is not None:
+        return False
+    changed = False
+    for attack in state["attacks"]:
+        if attack["status"] == "pending" and attack["lands_at"] <= now:
+            land_attack(state, attack, effects)
+            changed = True
+    for dev in state["devices"]:
+        if dev["status_until"] is not None and dev["status_until"] <= now:
+            dev["status"] = "online"
+            dev["status_until"] = None
+            changed = True
+    if refill(state, now):
+        changed = True
+    return changed
 
 
 EFFECTS = {
