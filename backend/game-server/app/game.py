@@ -1,16 +1,20 @@
 import os
+import secrets
 import time
 
-from app.actions import CARD_COST, CARD_WEAKNESS, DEFENCE_COST
-from app.fake_state import GHOST_IDS
+from app.actions import CARD_COST, CARD_WEAKNESS, DEFENCE_COST, PROTECTION_COST
 
 ATTACK_DELAY_MS = int(float(os.environ.get("ATTACK_DELAY_SECONDS", "15")) * 1000)
+RECON_MS = int(float(os.environ.get("RECON_SECONDS", "60")) * 1000)
+BATTLE_MS = int(float(os.environ.get("BATTLE_SECONDS", "300")) * 1000)
 QUARANTINE_MS = 20000
 ARTILLERY_DAMAGE = 30
+REVEAL_MIN_CONFIDENCE = 0.6
 REFILL_EVERY_MS = {"red": 3000, "blue": 5000}
 RESOURCE = {"red": "energy", "blue": "credits"}
 
 next_refill = {}
+ghost_ids = {}
 
 
 def now_ms():
@@ -31,6 +35,33 @@ def find_port(dev, number):
     return None
 
 
+def refresh_risk(port):
+    if port["state"] != "open":
+        port["risk"] = "green"
+    elif "factory_login" in port["weaknesses"]:
+        port["risk"] = "red"
+    elif port["weaknesses"]:
+        port["risk"] = "amber"
+    else:
+        port["risk"] = "green"
+
+
+def remove_weakness(dev, weakness):
+    for port in dev["ports"]:
+        if weakness in port["weaknesses"]:
+            port["weaknesses"].remove(weakness)
+            if weakness == "old_version":
+                port["cves"] = []
+            refresh_risk(port)
+
+
+def close_port(port):
+    port["state"] = "closed"
+    port["weaknesses"] = []
+    port["cves"] = []
+    refresh_risk(port)
+
+
 def view_for(role, state):
     if role == "blue":
         return state
@@ -40,7 +71,7 @@ def view_for(role, state):
         if not dev["discovered"]:
             continue
         if dev["hidden_in"] is not None and not dev["revealed"]:
-            ghosts.append({"ghost_id": GHOST_IDS[dev["id"]], "position": dev["position"]})
+            ghosts.append({"ghost_id": ghost_ids[dev["id"]], "position": dev["position"]})
             continue
         devices.append({key: value for key, value in dev.items() if key != "protections"})
     visible = {dev["id"] for dev in devices}
@@ -51,6 +82,85 @@ def view_for(role, state):
     red_view["attacks"] = [attack for attack in state["attacks"] if attack["device_id"] in visible]
     red_view["fixes"] = [fix for fix in state["fixes"] if fix["device_id"] in visible]
     return red_view
+
+
+def place_device(state, data, effects):
+    dev = find_device(state, data.device_id)
+    dev["position"] = data.position.model_dump()
+    return None
+
+
+def buy_protection(state, data, effects):
+    blue = state["players"]["blue"]
+    dev = find_device(state, data.device_id)
+    cost = PROTECTION_COST[data.protection]
+    if dev["protections"][data.protection]:
+        return ("invalid_target", f"{data.protection} is already bought for {data.device_id}")
+    if data.protection == "telnet_off" and find_port(dev, 23) is None:
+        return ("invalid_target", f"{data.device_id} has no telnet")
+    if data.protection == "stream_auth" and data.device_id != "camera":
+        return ("invalid_target", "stream_auth only works on the camera")
+    if blue["credits"] < cost:
+        return ("not_enough_credits", f"{data.protection} costs {cost}, you have {blue['credits']}")
+    blue["credits"] -= cost
+    dev["protections"][data.protection] = True
+    if data.protection == "password_changed":
+        remove_weakness(dev, "factory_login")
+    elif data.protection == "telnet_off":
+        close_port(find_port(dev, 23))
+    elif data.protection == "firmware_updated":
+        remove_weakness(dev, "old_version")
+    elif data.protection == "stream_auth":
+        remove_weakness(dev, "no_auth")
+    return None
+
+
+def confirm_device(state, data, effects):
+    if find_device(state, data.device_id)["position"] is None:
+        return ("bad_request", f"Place {data.device_id} first")
+    return None
+
+
+def hide_device(state, data, effects):
+    if data.device_id == "router":
+        return ("invalid_target", "HQ cannot be hidden")
+    dev = find_device(state, data.device_id)
+    if dev["position"] is None:
+        return ("bad_request", f"Place {data.device_id} first")
+    for other in state["devices"]:
+        if other["id"] != dev["id"] and other["hidden_in"] == data.hidden_in:
+            return ("invalid_target", f"Something is already hidden in the {data.hidden_in}")
+    dev["hidden_in"] = data.hidden_in
+    if dev["id"] not in ghost_ids:
+        ghost_ids[dev["id"]] = f"ghost-{secrets.token_hex(3)}"
+    return None
+
+
+def end_phase(state, data, effects):
+    if state["phase"] == "build":
+        missing = [dev["id"] for dev in state["devices"] if dev["position"] is None]
+        if missing:
+            return ("bad_request", f"Place every device first: {', '.join(missing)}")
+        state["phase"] = "hide"
+        state["phase_ends_at"] = None
+    elif state["phase"] == "hide":
+        state["phase"] = "recon"
+        state["phase_ends_at"] = now_ms() + RECON_MS
+    return None
+
+
+def reveal_device(state, data, effects):
+    target = None
+    for dev in state["devices"]:
+        if ghost_ids.get(dev["id"]) == data.ghost_id and dev["discovered"] and dev["hidden_in"] is not None and not dev["revealed"]:
+            target = dev
+    if target is None:
+        return ("invalid_target", "Unknown ghost")
+    if data.label != target["hidden_in"] or data.confidence < REVEAL_MIN_CONFIDENCE:
+        return ("invalid_target", "Nothing found there")
+    target["revealed"] = True
+    effects.append({"effect": "device_revealed", "ghost_id": data.ghost_id, "device_id": target["id"]})
+    return None
 
 
 def play_card(state, data, effects):
@@ -94,14 +204,6 @@ def play_card(state, data, effects):
     return None
 
 
-def remove_weakness(dev, weakness):
-    for port in dev["ports"]:
-        if weakness in port["weaknesses"]:
-            port["weaknesses"].remove(weakness)
-            if weakness == "old_version":
-                port["cves"] = []
-
-
 def apply_defence(state, data, effects):
     blue = state["players"]["blue"]
     cost = DEFENCE_COST[data.defence]
@@ -124,10 +226,7 @@ def apply_defence(state, data, effects):
         return ("not_enough_credits", f"{data.defence} costs {cost}, you have {blue['credits']}")
     blue["credits"] -= cost
     if data.defence == "lock_gate":
-        port["state"] = "closed"
-        port["risk"] = "green"
-        port["weaknesses"] = []
-        port["cves"] = []
+        close_port(port)
         for attack in state["attacks"]:
             if attack["device_id"] == dev["id"] and attack["port"] == port["port"] and attack["status"] == "pending":
                 attack["status"] = "blocked"
@@ -162,6 +261,13 @@ def apply_defence(state, data, effects):
     return None
 
 
+def end_match(state, winner, effects):
+    state["winner"] = winner
+    state["phase"] = "report"
+    state["phase_ends_at"] = None
+    effects.append({"effect": "match_over", "winner": winner})
+
+
 def land_attack(state, attack, effects):
     attack["status"] = "landed"
     dev = find_device(state, attack["device_id"])
@@ -171,10 +277,7 @@ def land_attack(state, attack, effects):
         dev["owner"] = "red"
     effects.append({"effect": "attack_landed", "attack_id": attack["id"], "device_id": dev["id"]})
     if dev["id"] == "router" and dev["owner"] == "red" and state["winner"] is None:
-        state["winner"] = "red"
-        state["phase"] = "report"
-        state["phase_ends_at"] = None
-        effects.append({"effect": "match_over", "winner": "red"})
+        end_match(state, "red", effects)
 
 
 def refill(state, now):
@@ -201,17 +304,33 @@ def tick(state, now, effects):
         if attack["status"] == "pending" and attack["lands_at"] <= now:
             land_attack(state, attack, effects)
             changed = True
+    if state["winner"] is not None:
+        return True
     for dev in state["devices"]:
         if dev["status_until"] is not None and dev["status_until"] <= now:
             dev["status"] = "online"
             dev["status_until"] = None
             changed = True
-    if refill(state, now):
+    ends_at = state["phase_ends_at"]
+    if ends_at is not None and now >= ends_at:
+        if state["phase"] == "recon":
+            state["phase"] = "battle"
+            state["phase_ends_at"] = now + BATTLE_MS
+        elif state["phase"] == "battle":
+            end_match(state, "blue", effects)
+        changed = True
+    if state["phase"] == "battle" and refill(state, now):
         changed = True
     return changed
 
 
 EFFECTS = {
+    "place_device": place_device,
+    "buy_protection": buy_protection,
+    "confirm_device": confirm_device,
+    "hide_device": hide_device,
+    "end_phase": end_phase,
+    "reveal_device": reveal_device,
     "play_card": play_card,
     "apply_defence": apply_defence,
 }
