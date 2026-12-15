@@ -18,6 +18,7 @@ public class DevicePlacer : MonoBehaviour
     void Update()
     {
         if (!TryGetTap(out var screenPos)) return;
+        if (float.IsInfinity(screenPos.x) || float.IsInfinity(screenPos.y)) return;
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
 
