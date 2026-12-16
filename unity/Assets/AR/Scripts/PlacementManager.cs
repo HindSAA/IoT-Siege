@@ -15,10 +15,23 @@ public class PlacementManager : MonoBehaviour
         [JsonProperty("rot_y")] public float rotY;
     }
 
-    [SerializeField] Transform root;              // MarkerRoot (temporary empty object)
-    [SerializeField] GameObject devicePrefab;     // placeholder cube until Member 4's models
+    [System.Serializable]
+    public class DevicePrefabEntry { public string deviceId; public GameObject prefab; }
+
+    [SerializeField] Transform root;                      // MarkerRoot
+    [SerializeField] GameObject devicePrefab;             // fallback: the cube
+    [SerializeField] DevicePrefabEntry[] devicePrefabs;   // one prefab per device id
+
     readonly Dictionary<string, GameObject> placed = new();
     string FilePath => Path.Combine(Application.persistentDataPath, "state.json");
+
+    GameObject PrefabFor(string id)
+    {
+        if (devicePrefabs != null)
+            foreach (var e in devicePrefabs)
+                if (e.deviceId == id && e.prefab != null) return e.prefab;
+        return devicePrefab;   // fallback: the cube
+    }
 
     public void PlaceWorld(string id, Vector3 worldPos, float worldRotY)
     {
@@ -31,7 +44,7 @@ public class PlacementManager : MonoBehaviour
     void Spawn(string id, Vector3 local, float rotY)
     {
         if (placed.TryGetValue(id, out var old)) Destroy(old);
-        var go = Instantiate(devicePrefab, root);
+        var go = Instantiate(PrefabFor(id), root);
         go.transform.localPosition = local;
         go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
         placed[id] = go;
@@ -81,7 +94,6 @@ public class PlacementManager : MonoBehaviour
         if (File.Exists(FilePath)) File.Delete(FilePath);
     }
 
-    // Android rarely calls OnApplicationQuit, so save when the app goes to the background
     void OnApplicationPause(bool paused) { if (paused) Save(); }
 
     void Start()

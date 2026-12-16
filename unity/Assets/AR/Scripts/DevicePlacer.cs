@@ -32,6 +32,7 @@ public class DevicePlacer : MonoBehaviour
         }
         placement.PlaceWorld(currentDeviceId, worldPos, Camera.main.transform.eulerAngles.y);
     }
+    public void SetDevice(string id) => currentDeviceId = id;
 
     bool TryGetTap(out Vector2 pos)
     {
