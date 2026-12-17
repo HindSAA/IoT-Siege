@@ -14,8 +14,8 @@ services:
     environment:
       WATCHFILES_FORCE_POLLING: "true"
       HELLO_TIMEOUT_SECONDS: "120"
-      ATTACK_DELAY_SECONDS: "60"
-      RECON_SECONDS: "120"
+      ATTACK_DELAY_SECONDS: "45"
+      RECON_SECONDS: "90"
       BATTLE_SECONDS: "600"
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--reload", "--ws-max-size", "65536", "--no-server-header"]
     

@@ -166,6 +166,8 @@ def reveal_device(state, data, effects):
 def play_card(state, data, effects):
     red = state["players"]["red"]
     cost = CARD_COST[data.card]
+    if state["phase"] == "recon" and data.card != "scout_drone":
+        return ("wrong_phase", "Attacks start in battle, only scout_drone during recon")
     if data.card == "scout_drone":
         if red["energy"] < cost:
             return ("not_enough_energy", f"scout_drone costs {cost}, you have {red['energy']}")
