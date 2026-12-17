@@ -10,10 +10,22 @@ public class DevicePlacer : MonoBehaviour
     [SerializeField] PlacementManager placement;      // the Placement object
     [SerializeField] string currentDeviceId = "camera";
     [SerializeField] float fallbackDistance = 2.5f;   // metres in front of the camera
+    [SerializeField] TMPro.TMP_Text selectedLabel;    // optional: shows "Placing: camera"
 
     static readonly List<ARRaycastHit> hits = new();
     const TrackableType Types =
         TrackableType.PlaneWithinPolygon | TrackableType.PlaneEstimated | TrackableType.FeaturePoint;
+
+    void Start()
+    {
+        if (selectedLabel) selectedLabel.text = "Placing: " + currentDeviceId;
+    }
+
+    public void SetDevice(string id)
+    {
+        currentDeviceId = id;
+        if (selectedLabel) selectedLabel.text = "Placing: " + id;
+    }
 
     void Update()
     {
@@ -32,7 +44,6 @@ public class DevicePlacer : MonoBehaviour
         }
         placement.PlaceWorld(currentDeviceId, worldPos, Camera.main.transform.eulerAngles.y);
     }
-    public void SetDevice(string id) => currentDeviceId = id;
 
     bool TryGetTap(out Vector2 pos)
     {

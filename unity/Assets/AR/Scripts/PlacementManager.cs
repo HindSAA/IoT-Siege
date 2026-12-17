@@ -22,6 +22,9 @@ public class PlacementManager : MonoBehaviour
     [SerializeField] GameObject devicePrefab;             // fallback: the cube
     [SerializeField] DevicePrefabEntry[] devicePrefabs;   // one prefab per device id
 
+    // id, local position (relative to root), local rot_y
+    public event System.Action<string, Vector3, float> DevicePlaced;
+
     readonly Dictionary<string, GameObject> placed = new();
     string FilePath => Path.Combine(Application.persistentDataPath, "state.json");
 
@@ -30,7 +33,7 @@ public class PlacementManager : MonoBehaviour
         if (devicePrefabs != null)
             foreach (var e in devicePrefabs)
                 if (e.deviceId == id && e.prefab != null) return e.prefab;
-        return devicePrefab;   // fallback: the cube
+        return devicePrefab;
     }
 
     public void PlaceWorld(string id, Vector3 worldPos, float worldRotY)
@@ -39,6 +42,7 @@ public class PlacementManager : MonoBehaviour
         float localRot = Mathf.DeltaAngle(root.eulerAngles.y, worldRotY);
         Spawn(id, local, localRot);
         Save();
+        DevicePlaced?.Invoke(id, local, localRot);
     }
 
     void Spawn(string id, Vector3 local, float rotY)
@@ -94,11 +98,12 @@ public class PlacementManager : MonoBehaviour
         if (File.Exists(FilePath)) File.Delete(FilePath);
     }
 
+    // Android rarely calls OnApplicationQuit, so save when the app goes to the background
     void OnApplicationPause(bool paused) { if (paused) Save(); }
 
     void Start()
     {
         Debug.Log("Save file: " + FilePath);
-        Load();   // TEMPORARY: remove when the marker calls Load() after alignment
+        Load();   // TEMPORARY: the marker will call Load() after alignment
     }
 }
