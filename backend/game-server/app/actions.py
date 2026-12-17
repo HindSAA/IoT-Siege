@@ -52,7 +52,7 @@ class PlayCard(Strict):
 
 
 class RevealDevice(Strict):
-    ghost_id: str = Field(pattern=r"^ghost-[0-9]{1,3}$")
+    ghost_id: str = Field(pattern=r"^ghost-[0-9a-f]{6}$")
     label: HidingSpot
     confidence: Annotated[float, Field(ge=0, le=1)]
 
@@ -82,6 +82,8 @@ RULES = {
 CARD_COST = {"scout_drone": 2, "drone_swarm": 4, "sapper": 5, "spy": 3, "artillery": 6}
 
 CARD_WEAKNESS = {"drone_swarm": "factory_login", "sapper": "old_version", "spy": "plain_http"}
+
+PROTECTION_COST = {"password_changed": 2, "telnet_off": 3, "firmware_updated": 3, "stream_auth": 2}
 
 DEFENCE_COST = {
     "change_guards": 2,
