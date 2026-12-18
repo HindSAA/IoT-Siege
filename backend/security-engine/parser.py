@@ -4,8 +4,10 @@ import json
 import time
 
 from security_rules import analyze_port
+from credential_checker import verify_default_credentials
 
 
+# Expected services for each IoT-Siege device
 DEVICE_PORTS = {
     "172.28.56.1": {
         23: "telnet",
@@ -29,6 +31,7 @@ DEVICE_PORTS = {
 
 
 def parse_nmap_xml(filename):
+
     tree = ET.parse(filename)
     root = tree.getroot()
 
@@ -44,6 +47,7 @@ def parse_nmap_xml(filename):
                 ip = address.get("addr")
                 break
 
+        # Ignore devices outside our known lab devices
         if ip not in DEVICE_PORTS:
             continue
 
@@ -55,55 +59,71 @@ def parse_nmap_xml(filename):
                 int(port.get("portid")),
                 port.get("protocol")
             )
+
             scanned_ports[key] = port
 
         ports = []
 
-        # Keep only ports assigned to this device
+        # Process only the ports assigned to this device
         for port_number, service_name in DEVICE_PORTS[ip].items():
 
+            # Router DNS can use TCP or UDP
             if port_number == 53 and ip == "172.28.56.1":
-                # DNS is scanned using TCP and UDP
+
                 candidates = [
                     scanned_ports.get((53, "tcp")),
                     scanned_ports.get((53, "udp"))
                 ]
+
             else:
+
                 candidates = [
                     scanned_ports.get((port_number, "tcp"))
                 ]
 
-            candidates = [p for p in candidates if p is not None]
-
-            # Prefer a confirmed open result
-            open_ports = [
-                p for p in candidates
-                if p.find("state") is not None
-                and p.find("state").get("state") == "open"
+            candidates = [
+                candidate
+                for candidate in candidates
+                if candidate is not None
             ]
 
-            selected = open_ports[0] if open_ports else (
-                candidates[0] if candidates else None
+            # Prefer an open port result
+            open_ports = [
+                candidate
+                for candidate in candidates
+                if candidate.find("state") is not None
+                and candidate.find("state").get("state") == "open"
+            ]
+
+            selected = (
+                open_ports[0]
+                if open_ports
+                else candidates[0] if candidates else None
             )
 
             state = "open" if open_ports else "closed"
             version = None
 
+            # Extract service version information
             if selected is not None and state == "open":
+
                 service = selected.find("service")
 
                 if service is not None:
+
                     product = service.get("product")
                     detected_version = service.get("version")
 
                     if product and detected_version:
                         version = product + " " + detected_version
+
                     elif product:
                         version = product
+
                     elif detected_version:
                         version = detected_version
 
-            # Build the basic port information
+            # Basic port information
             port_info = {
                 "port": port_number,
                 "service": service_name,
@@ -111,11 +131,29 @@ def parse_nmap_xml(filename):
                 "state": state
             }
 
-            # Analyze the port and add its security information
-            analyzed_port = analyze_port(port_info)
+            # Verify default credentials only on approved
+            # Telnet and SSH lab services
+            protections = {}
+
+            if state == "open" and service_name in ("telnet", "ssh"):
+
+                protections["factory_login_verified"] = (
+                    verify_default_credentials(
+                        ip,
+                        service_name,
+                        port_number
+                    )
+                )
+
+            # Add weaknesses, CVEs and risk information
+            analyzed_port = analyze_port(
+                port_info,
+                protections
+            )
 
             ports.append(analyzed_port)
 
+        # Add the device to the final response
         results.append({
             "ip": ip,
             "ports": ports,
@@ -125,8 +163,11 @@ def parse_nmap_xml(filename):
     return results
 
 
+# Run parser directly for local testing
 if __name__ == "__main__":
-    filename = "scans/service_versions.xml"
-    data = parse_nmap_xml(filename)
-    print(json.dumps(data, indent=4))
 
+    filename = "scans/service_versions.xml"
+
+    data = parse_nmap_xml(filename)
+
+    print(json.dumps(data, indent=4))
