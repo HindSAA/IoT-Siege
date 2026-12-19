@@ -2,7 +2,8 @@ import os
 import secrets
 import time
 
-from app.actions import CARD_COST, CARD_WEAKNESS, DEFENCE_COST, PROTECTION_COST
+from app.actions import CARD_COST, CARD_WEAKNESS, DEFENCE_COST, PROTECTION_COST, TAP_REVEAL_COST
+from app.fake_state import build_fake_state
 
 ATTACK_DELAY_MS = int(float(os.environ.get("ATTACK_DELAY_SECONDS", "15")) * 1000)
 RECON_MS = int(float(os.environ.get("RECON_SECONDS", "60")) * 1000)
@@ -84,13 +85,34 @@ def view_for(role, state):
     return red_view
 
 
-def place_device(state, data, effects):
+def ready(state, role, data, effects):
+    state["players"][role]["ready"] = True
+    if all(player["ready"] for player in state["players"].values()):
+        state["phase"] = "build"
+        effects.append({"effect": "match_started"})
+    return None
+
+
+def new_match(state, role, data, effects):
+    connected = {name: player["connected"] for name, player in state["players"].items()}
+    fresh = build_fake_state()
+    for name, is_connected in connected.items():
+        fresh["players"][name]["connected"] = is_connected
+    state.clear()
+    state.update(fresh)
+    ghost_ids.clear()
+    next_refill.clear()
+    effects.append({"effect": "new_match"})
+    return None
+
+
+def place_device(state, role, data, effects):
     dev = find_device(state, data.device_id)
     dev["position"] = data.position.model_dump()
     return None
 
 
-def buy_protection(state, data, effects):
+def buy_protection(state, role, data, effects):
     blue = state["players"]["blue"]
     dev = find_device(state, data.device_id)
     cost = PROTECTION_COST[data.protection]
@@ -115,13 +137,13 @@ def buy_protection(state, data, effects):
     return None
 
 
-def confirm_device(state, data, effects):
+def confirm_device(state, role, data, effects):
     if find_device(state, data.device_id)["position"] is None:
         return ("bad_request", f"Place {data.device_id} first")
     return None
 
 
-def hide_device(state, data, effects):
+def hide_device(state, role, data, effects):
     if data.device_id == "router":
         return ("invalid_target", "HQ cannot be hidden")
     dev = find_device(state, data.device_id)
@@ -136,7 +158,7 @@ def hide_device(state, data, effects):
     return None
 
 
-def end_phase(state, data, effects):
+def end_phase(state, role, data, effects):
     if state["phase"] == "build":
         missing = [dev["id"] for dev in state["devices"] if dev["position"] is None]
         if missing:
@@ -149,21 +171,26 @@ def end_phase(state, data, effects):
     return None
 
 
-def reveal_device(state, data, effects):
+def reveal_device(state, role, data, effects):
     target = None
     for dev in state["devices"]:
         if ghost_ids.get(dev["id"]) == data.ghost_id and dev["discovered"] and dev["hidden_in"] is not None and not dev["revealed"]:
             target = dev
     if target is None:
         return ("invalid_target", "Unknown ghost")
-    if data.label != target["hidden_in"] or data.confidence < REVEAL_MIN_CONFIDENCE:
+    if data.label is None:
+        red = state["players"]["red"]
+        if red["energy"] < TAP_REVEAL_COST:
+            return ("not_enough_energy", f"A tap reveal costs {TAP_REVEAL_COST}, you have {red['energy']}")
+        red["energy"] -= TAP_REVEAL_COST
+    elif data.confidence is None or data.label != target["hidden_in"] or data.confidence < REVEAL_MIN_CONFIDENCE:
         return ("invalid_target", "Nothing found there")
     target["revealed"] = True
     effects.append({"effect": "device_revealed", "ghost_id": data.ghost_id, "device_id": target["id"]})
     return None
 
 
-def play_card(state, data, effects):
+def play_card(state, role, data, effects):
     red = state["players"]["red"]
     cost = CARD_COST[data.card]
     if state["phase"] == "recon" and data.card != "scout_drone":
@@ -206,7 +233,7 @@ def play_card(state, data, effects):
     return None
 
 
-def apply_defence(state, data, effects):
+def apply_defence(state, role, data, effects):
     blue = state["players"]["blue"]
     cost = DEFENCE_COST[data.defence]
     dev = find_device(state, data.device_id)
@@ -327,6 +354,8 @@ def tick(state, now, effects):
 
 
 EFFECTS = {
+    "ready": ready,
+    "new_match": new_match,
     "place_device": place_device,
     "buy_protection": buy_protection,
     "confirm_device": confirm_device,
