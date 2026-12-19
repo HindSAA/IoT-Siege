@@ -141,6 +141,8 @@ async def leave(player):
         return
     del CONNECTED[player.role]
     STATE["players"][player.role]["connected"] = False
+    if STATE["phase"] == "lobby":
+        STATE["players"][player.role]["ready"] = False
     await broadcast_state()
 
 
@@ -197,12 +199,12 @@ async def handle_action(player, text):
     action_effect = EFFECTS.get(msg.action)
     effects = []
     if action_effect is not None:
-        problem = action_effect(STATE, data, effects)
+        problem = action_effect(STATE, player.role, data, effects)
         if problem is not None:
             code, text = problem
             await fail(player, msg.request_id, code, text)
             return
-        tell_lab(msg.action, data)
+        tell_lab(msg.action, data, effects)
     await send_to(player, "ack", {"request_id": msg.request_id})
     if action_effect is not None:
         await broadcast_state()

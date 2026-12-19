@@ -1,5 +1,7 @@
 import time
 
+from app.actions import public_rules
+
 WEAK = {"password_changed": False, "telnet_off": False, "firmware_updated": False, "stream_auth": False}
 
 
@@ -39,11 +41,11 @@ def device(device_id, name, ip, ports):
 def build_fake_state():
     return {
         "match_id": f"fake-{int(time.time())}",
-        "phase": "build",
+        "phase": "lobby",
         "phase_ends_at": None,
         "players": {
-            "blue": {"connected": False, "credits": 10, "credits_max": 10},
-            "red": {"connected": False, "energy": 10, "energy_max": 10},
+            "blue": {"connected": False, "ready": False, "credits": 10, "credits_max": 10},
+            "red": {"connected": False, "ready": False, "energy": 10, "energy_max": 10},
         },
         "devices": [
             device("router", "HQ", "172.28.56.1", [
@@ -69,4 +71,5 @@ def build_fake_state():
         "attacks": [],
         "fixes": [],
         "winner": None,
+        "rules": public_rules(),
     }

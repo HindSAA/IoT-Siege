@@ -16,16 +16,20 @@ def lab_enabled():
     return bool(LAB_URL and LAB_KEY)
 
 
-async def call_lab(path, body=None):
-    async with lab_lock:
-        try:
-            async with httpx.AsyncClient(base_url=LAB_URL, timeout=LAB_TIMEOUT_SECONDS) as client:
-                response = await client.post(path, json=body or {}, headers={"X-Internal-Key": LAB_KEY})
-        except httpx.HTTPError as error:
-            print(f"lab {path}: unreachable ({type(error).__name__}), the game keeps running without it")
-            return False
+async def post_to_lab(path, body=None):
+    try:
+        async with httpx.AsyncClient(base_url=LAB_URL, timeout=LAB_TIMEOUT_SECONDS) as client:
+            response = await client.post(path, json=body or {}, headers={"X-Internal-Key": LAB_KEY})
+    except httpx.HTTPError as error:
+        print(f"lab {path}: unreachable ({type(error).__name__}), the game keeps running without it")
+        return False
     print(f"lab {path}: {response.status_code} {response.text[:200]!r}")
     return response.status_code == 200
+
+
+async def call_lab(path, body=None):
+    async with lab_lock:
+        return await post_to_lab(path, body)
 
 
 def in_background(job):
@@ -35,21 +39,25 @@ def in_background(job):
 
 
 async def fresh_lab():
-    if not await call_lab("/reset"):
-        return
-    for device_id in DEVICE_IDS:
-        await call_lab(f"/devices/{device_id}/start", {"type": device_id})
+    async with lab_lock:
+        if not await post_to_lab("/reset"):
+            return
+        for device_id in DEVICE_IDS:
+            await post_to_lab(f"/devices/{device_id}/start", {"type": device_id})
 
 
 def start_lab():
     if lab_enabled():
-        in_background(fresh_lab())
+        print("lab: connected, the devices are reset when a match starts")
     else:
         print("lab: LAB_URL or LAB_INTERNAL_KEY not set, playing without the real lab")
 
 
-def tell_lab(action, data):
+def tell_lab(action, data, effects):
     if not lab_enabled():
+        return
+    if any(effect["effect"] == "match_started" for effect in effects):
+        in_background(fresh_lab())
         return
     fix = None
     if action == "buy_protection" and data.protection in ("telnet_off", "password_changed"):

@@ -53,8 +53,8 @@ class PlayCard(Strict):
 
 class RevealDevice(Strict):
     ghost_id: str = Field(pattern=r"^ghost-[0-9a-f]{6}$")
-    label: HidingSpot
-    confidence: Annotated[float, Field(ge=0, le=1)]
+    label: Optional[HidingSpot] = None
+    confidence: Optional[Annotated[float, Field(ge=0, le=1)]] = None
 
 
 class ApplyDefence(Strict):
@@ -76,6 +76,7 @@ RULES = {
     "play_card": ({"red"}, {"recon", "battle"}, PlayCard),
     "reveal_device": ({"red"}, {"recon", "battle"}, RevealDevice),
     "apply_defence": ({"blue"}, {"battle"}, ApplyDefence),
+    "new_match": (BOTH, {"report"}, NoData),
     "request_state": (BOTH, None, NoData),
 }
 
@@ -84,6 +85,8 @@ CARD_COST = {"scout_drone": 2, "drone_swarm": 4, "sapper": 5, "spy": 3, "artille
 CARD_WEAKNESS = {"drone_swarm": "factory_login", "sapper": "old_version", "spy": "plain_http"}
 
 PROTECTION_COST = {"password_changed": 2, "telnet_off": 3, "firmware_updated": 3, "stream_auth": 2}
+
+TAP_REVEAL_COST = 3
 
 DEFENCE_COST = {
     "change_guards": 2,
@@ -94,6 +97,16 @@ DEFENCE_COST = {
     "rebuild": 3,
     "quarantine": 1,
 }
+
+
+def public_rules():
+    return {
+        "card_cost": dict(CARD_COST),
+        "card_needs": dict(CARD_WEAKNESS),
+        "protection_cost": dict(PROTECTION_COST),
+        "defence_cost": dict(DEFENCE_COST),
+        "tap_reveal_cost": TAP_REVEAL_COST,
+    }
 
 
 class ActionMessage(BaseModel):
