@@ -1,6 +1,18 @@
 # IoT Siege — Member 4 3D + UI visual handoff
 
-This is the Member 4 visual contribution for IoT Siege. It includes the Blender source, 15 individual GLB models plus a combined pack, animation and visual-effect assets, an asset manifest, a rendered 3D preview, and nine Figma-ready mobile SVG artboards.
+This is the Member 4 visual contribution for IoT Siege. It includes Blender sources, 15 individual GLB models, a combined pack, animation and visual-effect assets, an asset manifest, rendered 3D previews, and nine Figma-ready mobile SVG artboards.
+
+## Realistic game-scene refresh
+
+The refreshed Member 4 set adds 15 detailed hard-surface models for IoT devices, drones, defenses, recon tools, hiding props, and the captured flag. They use layered metallic and ceramic materials, vents, fasteners, sensors, lights, and mechanical details, arranged in a night-operations arena with a game HUD.
+
+![Realistic Member 4 3D asset sheet](Previews/member4_realistic_asset_sheet.png)
+
+- [Editable realistic Blender source](Models/IoTSiege_Member4_Realistic_Master.blend)
+- [All 15 Unity-ready GLB models](../../unity/Assets/Models/Member4_Realistic/)
+- [Blender model generator](../../scripts/build_member4_realistic_models.py)
+- [Unity scene builder](../../unity/Assets/Editor/Member4GameExperienceBuilder.cs)
+- [Unity scene file](../../unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity)
 
 ![Member 4 asset sheet](Previews/member4_3d_asset_sheet.png)
 
@@ -16,4 +28,11 @@ This is the Member 4 visual contribution for IoT Siege. It includes the Blender 
 - [UI screen-to-state contract](UI/screen_contract.json)
 - [Unity AR prefab guide](../../unity/Assets/AR/README.md)
 
-All 15 individual models are copied into Unity: the four IoT devices and port house fortress are in `unity/Assets/Models/Member4_AR/`, and the ten recon, defense, hiding-spot, drone, sapper, and status-effect visuals are in `unity/Assets/Models/Member4_Visuals/`. Use **IoT Siege > Build Member 4 Visual Showcase** in the Unity Editor to open the separate 15-asset gallery. The SVG artboards describe the screen look; Member 5 owns UI behavior and game state. Member 3 owns AR anchors and placement. Attack assets are visual effects only, consistent with the cahier des charges.
+All 15 individual models are copied into Unity: the four IoT devices and port house fortress are in `unity/Assets/Models/Member4_AR/`, and the ten recon, defense, hiding-spot, drone, sapper, and status-effect visuals are in `unity/Assets/Models/Member4_Visuals/`.
+
+## Unity scenes
+
+- **Realistic game experience:** open `unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity`, or choose **IoT Siege > Build Member 4 Game Experience** in the Unity Editor. This separate scene uses the refreshed 15-model set, a night-operations arena, cinematic lights, and the matching screen-space HUD.
+- **Asset gallery:** choose **IoT Siege > Build Member 4 Visual Showcase** for the original isolated 15-model gallery.
+
+The HUD is a visual mockup: its timer, credits, scan status, and service values are sample display states. Member 5 owns connecting those screens to game state and behavior. Member 3 owns AR anchors and placement. Attack assets remain visual effects only, consistent with the cahier des charges. The refreshed 3D models are new variants; the earlier models and AR prefabs are preserved for the team's existing integrations.
