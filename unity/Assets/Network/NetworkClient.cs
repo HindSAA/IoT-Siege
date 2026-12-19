@@ -12,10 +12,6 @@ public class NetworkClient : MonoBehaviour
 {
     public static NetworkClient Instance { get; private set; }
 
-    [SerializeField] private string serverUrl = "ws://192.168.1.10:18080/ws";
-    [SerializeField] private string token = "";
-    [SerializeField] private bool connectOnStart = false;
-
     private const int MaxMessageBytes = 1024 * 1024;
 
     public event Action<string> Connected;
@@ -45,14 +41,7 @@ public class NetworkClient : MonoBehaviour
             return;
         }
         Instance = this;
-    }
-
-    private async void Start()
-    {
-        if (connectOnStart)
-        {
-            await Connect(serverUrl, token);
-        }
+        GameEvents.Attach(this);
     }
 
     public async Task Connect(string url, string playerToken)
