@@ -37,7 +37,7 @@ public static class Member4GameExperienceBuilder
     {
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Port_House_Fortress.glb", name = "PORT HOUSE", position = new Vector3(0, 0, 6.2f), size = 7.0f, team = new Color(0.13f, 0.72f, 1f) },
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Router_Device.glb", name = "ROUTER", position = new Vector3(-8.4f, 0, -1.2f), size = 3.0f, yaw = -10, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/IP_Camera.glb", name = "IP CAMERA", position = new Vector3(-4.1f, 0, -1.4f), size = 2.7f, yaw = -12, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/IP_Camera.glb", name = "IP CAMERA", position = new Vector3(-4.1f, 0, -1.4f), size = 2.7f, yaw = 168, team = new Color(0.13f, 0.72f, 1f) },
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Plug.glb", name = "SMART PLUG", position = new Vector3(1.1f, 0, -1.2f), size = 2.4f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Speaker.glb", name = "SMART SPEAKER", position = new Vector3(6.4f, 0, -1.2f), size = 2.7f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Scout_Drone.glb", name = "SCOUT DRONE", position = new Vector3(-7.0f, 4.1f, 5.6f), size = 3.1f, yaw = -25, team = new Color(0.13f, 0.72f, 1f), elevated = true },
@@ -225,6 +225,12 @@ public static class Member4GameExperienceBuilder
             FitModel(model, entry.size);
             var bounds = GetBounds(model);
             if (!entry.elevated) model.transform.position += Vector3.up * Mathf.Max(0.2f, 0.28f - bounds.min.y);
+            if (entry.name == "IP CAMERA")
+            {
+                if (PrefabUtility.IsPartOfPrefabInstance(model))
+                    PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                AddCameraOptics(model);
+            }
             CreateModelDock(group, entry.position, entry.team, Mathf.Clamp(entry.size * 0.63f, 1.45f, 4.6f), entry.elevated);
             AttachImportedAnimation(model, entry.path);
             AddIdleMotion(model, entry.name);
@@ -297,6 +303,53 @@ public static class Member4GameExperienceBuilder
                 motion.yawSweepFrequency = 0.46f;
                 break;
         }
+    }
+
+    private static void AddCameraOptics(GameObject model)
+    {
+        var optics = new GameObject("Oversized sapphire camera lens | gameplay read");
+        optics.transform.SetParent(model.transform, false);
+        optics.transform.localPosition = new Vector3(0f, 0.91f, 0.69f);
+
+        var barrel = Mat("IP camera | anodized lens bezel", "859DB3", 0.78f, 0.88f);
+        var gasket = Mat("IP camera | lens gasket", "0B1119", 0.42f, 0.95f);
+        var iris = Mat("IP camera | cyan iris ring", "138DCE", 0.55f, 0.92f, "24CFFF", 0.8f);
+        var glass = Mat("IP camera | sapphire glass", "071C31", 0.48f, 0.98f, "168BFF", 0.3f);
+        var pupil = Mat("IP camera | optical pupil", "02070D", 0.18f, 0.98f);
+        var reflection = Mat("IP camera | lens reflection", "75E9FF", 0.12f, 0.95f, "45DFFF", 1.2f);
+        var ir = Mat("IP camera | IR diode", "FF4D68", 0.2f, 0.75f, "FF2147", 1.1f);
+
+        LensDisc(optics.transform, "Silver outer bezel", Vector3.zero, 0.245f, 0.10f, barrel);
+        LensDisc(optics.transform, "Recessed black hood", new Vector3(0f, 0f, 0.051f), 0.202f, 0.045f, gasket);
+        LensDisc(optics.transform, "Cyan iris ring", new Vector3(0f, 0f, 0.079f), 0.164f, 0.028f, iris);
+        LensDisc(optics.transform, "Sapphire lens", new Vector3(0f, 0f, 0.099f), 0.132f, 0.026f, glass);
+        LensDisc(optics.transform, "Dark optical pupil", new Vector3(0f, 0f, 0.117f), 0.074f, 0.018f, pupil);
+
+        var glint = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        glint.name = "Lens glass highlight";
+        glint.transform.SetParent(optics.transform, false);
+        glint.transform.localPosition = new Vector3(-0.044f, 0.048f, 0.134f);
+        glint.transform.localScale = new Vector3(0.035f, 0.035f, 0.012f);
+        ApplyMat(glint, reflection);
+        StripCollider(glint);
+
+        for (var i = 0; i < 6; i++)
+        {
+            var angle = i * Mathf.PI / 3f;
+            var diode = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            diode.name = "Infrared emitter " + (i + 1);
+            diode.transform.SetParent(optics.transform, false);
+            diode.transform.localPosition = new Vector3(Mathf.Cos(angle) * 0.205f, Mathf.Sin(angle) * 0.205f, 0.105f);
+            diode.transform.localScale = Vector3.one * 0.026f;
+            ApplyMat(diode, ir);
+            StripCollider(diode);
+        }
+    }
+
+    private static void LensDisc(Transform parent, string name, Vector3 position, float radius, float depth, Material material)
+    {
+        var disc = Cylinder(parent, name, position, new Vector3(radius * 2f, depth, radius * 2f), material);
+        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
     }
 
     private static void AttachPreviewEffects(Dictionary<string, Transform> models)
