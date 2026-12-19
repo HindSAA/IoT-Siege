@@ -7,6 +7,8 @@
 - Seven reusable Unity `ParticleSystem` prefabs are in `unity/Assets/Prefabs/Member4_VFX/`: smoke, sparks, swarm pulse, shield pulse, ghost reveal, firewall activation and captured-flag burst.
 - The six one-shot effects destroy themselves after playback; stop the looping swarm effect when its gameplay event ends. They share the URP particle material in `unity/Assets/Materials/Member4_VFX/`.
 - The 15-model showcase was generated in Unity and displays all 15 imported models.
+- The realistic game-experience scene displays the separate 15-model hard-surface set. In Play mode, the IP camera sweeps, drones hover and spin their propellers, the sapper patrols, the shield and reveal props pulse, and the captured flag moves subtly.
+- The seven reusable VFX prefabs are placed on their matching preview models in that scene. Six one-shots demonstrate shield, reveal, firewall, smoke, sparks and captured-flag events; `Swarm_Pulse` loops with the drone swarm.
 - Nine mobile UI artboards, a visual-system sheet and a gallery are in `docs/member4-3d-ui/UI/`.
 - `UI/screen_contract.json` maps each artboard to the game data it should display and the states the UI needs.
 - `Assets/Editor/Member4ARPrefabBuilder.cs` creates five reusable Unity prefabs for Member 3.
@@ -34,4 +36,4 @@ Record after the shared anchor, phase logic and two-device synchronization work 
 
 ## Current boundary
 
-Member 4's source assets and visual handoff are complete. Anchor calibration depends on Member 3's integrated AR scene; interactive screen logic depends on Member 5's game state and server events. The two-phone demo cannot be recorded truthfully until both are integrated and two devices are available.
+Member 4's source assets and visual handoff are complete. The new arena's idle motion and VFX demonstrate presentation only; they do not change game state. Anchor calibration depends on Member 3's integrated AR scene; interactive screen logic depends on Member 5's game state and server events. The two-phone demo cannot be recorded truthfully until both are integrated and two devices are available.

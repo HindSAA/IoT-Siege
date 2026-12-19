@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -57,6 +58,8 @@ public static class Member4GameExperienceBuilder
         var activeScene = SceneManager.GetActiveScene();
         if (activeScene.isDirty && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
+        // Import newly generated or restored GLBs before loading their GameObject assets below.
+        AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
         EnsureFolder("Assets/Materials");
         EnsureFolder(MaterialFolder);
         EnsureFolder("Assets/Animations");
@@ -203,6 +206,7 @@ public static class Member4GameExperienceBuilder
         var group = new GameObject("02 | Member 4 model lineup").transform;
         group.SetParent(parent, false);
         var loaded = 0;
+        var modelTransforms = new Dictionary<string, Transform>();
         foreach (var entry in Models)
         {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(entry.path);
@@ -223,10 +227,108 @@ public static class Member4GameExperienceBuilder
             if (!entry.elevated) model.transform.position += Vector3.up * Mathf.Max(0.2f, 0.28f - bounds.min.y);
             CreateModelDock(group, entry.position, entry.team, Mathf.Clamp(entry.size * 0.63f, 1.45f, 4.6f), entry.elevated);
             AttachImportedAnimation(model, entry.path);
+            AddIdleMotion(model, entry.name);
+            modelTransforms[entry.name] = model.transform;
             loaded++;
         }
 
+        AttachPreviewEffects(modelTransforms);
         Debug.Log("Loaded " + loaded + " of " + Models.Length + " Member 4 models into the game arena.");
+    }
+
+    private static void AddIdleMotion(GameObject model, string modelKey)
+    {
+        var motion = model.AddComponent<Member4VisualMotion>();
+        switch (modelKey)
+        {
+            case "IP CAMERA":
+                motion.yawSweepDegrees = 24f;
+                motion.yawSweepFrequency = 0.52f;
+                break;
+            case "SMART PLUG":
+                motion.pulseScale = 0.012f;
+                motion.pulseFrequency = 1.3f;
+                break;
+            case "SMART SPEAKER":
+                motion.pulseScale = 0.035f;
+                motion.pulseFrequency = 0.72f;
+                break;
+            case "SCOUT DRONE":
+                motion.hoverAmplitude = 0.22f;
+                motion.hoverFrequency = 1.35f;
+                motion.yawSpeed = 18f;
+                motion.spinChildNameContains = "carbon propeller";
+                motion.spinDegreesPerSecond = 1050f;
+                break;
+            case "DRONE SWARM":
+                motion.hoverAmplitude = 0.12f;
+                motion.hoverFrequency = 1.65f;
+                motion.yawSpeed = -9f;
+                motion.spinChildNameContains = "prop blade";
+                motion.spinDegreesPerSecond = 900f;
+                break;
+            case "SAPPER BOT":
+                motion.patrolDistance = 0.36f;
+                motion.patrolFrequency = 0.58f;
+                motion.yawSweepDegrees = 6f;
+                motion.yawSweepFrequency = 0.58f;
+                break;
+            case "SHIELD DOME":
+                motion.pulseScale = 0.026f;
+                motion.pulseFrequency = 0.85f;
+                break;
+            case "GHOST REVEAL":
+                motion.hoverAmplitude = 0.08f;
+                motion.hoverFrequency = 0.78f;
+                motion.yawSpeed = 8f;
+                motion.pulseScale = 0.055f;
+                motion.pulseFrequency = 0.65f;
+                break;
+            case "HIDDEN PLANT":
+                motion.rollSweepDegrees = 3.5f;
+                motion.rollSweepFrequency = 0.62f;
+                break;
+            case "HIDDEN BOOK":
+                motion.hoverAmplitude = 0.045f;
+                motion.hoverFrequency = 0.9f;
+                break;
+            case "CAPTURED FLAG":
+                motion.yawSweepDegrees = 2.5f;
+                motion.yawSweepFrequency = 0.46f;
+                break;
+        }
+    }
+
+    private static void AttachPreviewEffects(Dictionary<string, Transform> models)
+    {
+        AddPreviewEffect(models, "DRONE SWARM", "Swarm_Pulse", new Vector3(0f, 0.1f, 0f), 1.0f);
+        AddPreviewEffect(models, "SHIELD DOME", "Shield_Pulse", new Vector3(0f, 0.4f, 0f), 0.8f);
+        AddPreviewEffect(models, "GHOST REVEAL", "Ghost_Reveal", new Vector3(0f, 0.2f, 0f), 0.8f);
+        AddPreviewEffect(models, "FIREWALL", "Firewall_Activation", new Vector3(0f, 0.7f, -0.15f), 0.75f);
+        AddPreviewEffect(models, "SAPPER BOT", "Smoke_Burst", new Vector3(0f, 0.2f, 0.25f), 0.65f);
+        AddPreviewEffect(models, "SAPPER BOT", "Sparks_Burst", new Vector3(0f, 0.45f, -0.25f), 0.55f);
+        AddPreviewEffect(models, "CAPTURED FLAG", "Captured_Flag_Burst", new Vector3(0f, 0.1f, 0f), 0.7f);
+    }
+
+    private static void AddPreviewEffect(Dictionary<string, Transform> models, string ownerKey, string effectName, Vector3 localPosition, float effectScale)
+    {
+        if (!models.TryGetValue(ownerKey, out var owner)) return;
+        var prefabPath = "Assets/Prefabs/Member4_VFX/" + effectName + ".prefab";
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        if (prefab == null)
+        {
+            Debug.LogWarning("Member 4 preview effect is missing: " + prefabPath);
+            return;
+        }
+
+        var effect = PrefabUtility.InstantiatePrefab(prefab, owner.gameObject.scene) as GameObject;
+        if (effect == null) effect = Object.Instantiate(prefab);
+        effect.name = effectName + " | Preview on " + ownerKey;
+        effect.transform.SetParent(owner, false);
+        effect.transform.localPosition = localPosition;
+        effect.transform.localRotation = Quaternion.identity;
+        var ownerScale = Mathf.Max(0.01f, owner.lossyScale.x);
+        effect.transform.localScale = Vector3.one * (effectScale / ownerScale);
     }
 
     private static void CreateModelDock(Transform parent, Vector3 center, Color accent, float diameter, bool elevated)

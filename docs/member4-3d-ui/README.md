@@ -4,7 +4,7 @@ This is the Member 4 visual contribution for IoT Siege. It includes Blender sour
 
 ## Realistic game-scene refresh
 
-The refreshed Member 4 set adds 15 detailed hard-surface models for IoT devices, drones, defenses, recon tools, hiding props, and the captured flag. They use layered metallic and ceramic materials, vents, fasteners, sensors, lights, and mechanical details, arranged in a night-operations arena with a game HUD.
+The refreshed Member 4 set adds 15 detailed hard-surface models for IoT devices, drones, defenses, recon tools, hiding props, and the captured flag. They use layered metallic and ceramic materials, vents, fasteners, sensors, lights, and mechanical details, arranged in a night-operations arena with a game HUD. In Play mode, the IP camera sweeps, drones hover and spin their propellers, the sapper bot patrols, and the shield, reveal props, and flag move. The scene also places all seven reusable VFX prefabs on matching objects.
 
 ![Realistic Member 4 3D asset sheet](Previews/member4_realistic_asset_sheet.png)
 
@@ -32,7 +32,7 @@ All 15 individual models are copied into Unity: the four IoT devices and port ho
 
 ## Unity scenes
 
-- **Realistic game experience:** open `unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity`, or choose **IoT Siege > Build Member 4 Game Experience** in the Unity Editor. This separate scene uses the refreshed 15-model set, a night-operations arena, cinematic lights, and the matching screen-space HUD.
+- **Realistic game experience:** open `unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity`, or choose **IoT Siege > Build Member 4 Game Experience** in the Unity Editor. Press Play to see the refreshed 15-model set animate and the VFX fire in a night-operations arena with cinematic lights and the matching screen-space HUD.
 - **Asset gallery:** choose **IoT Siege > Build Member 4 Visual Showcase** for the original isolated 15-model gallery.
 
 The HUD is a visual mockup: its timer, credits, scan status, and service values are sample display states. Member 5 owns connecting those screens to game state and behavior. Member 3 owns AR anchors and placement. Attack assets remain visual effects only, consistent with the cahier des charges. The refreshed 3D models are new variants; the earlier models and AR prefabs are preserved for the team's existing integrations.
