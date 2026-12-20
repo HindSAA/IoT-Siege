@@ -33,6 +33,7 @@ public class DevicePlacer : MonoBehaviour
         if (float.IsInfinity(screenPos.x) || float.IsInfinity(screenPos.y)) return;
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
+        if (ConnectForm.IsBlocked(screenPos)) return;   // tap on the network panel
 
         Vector3 worldPos;
         if (raycastManager.Raycast(screenPos, hits, Types))
