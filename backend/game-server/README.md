@@ -8,11 +8,8 @@ Built with FastAPI, Uvicorn and Pydantic v2, running in Docker.
 
 1. Create `backend/game-server/.env` (never commit it):
    ```
-   BLUE_TOKEN=<random, at least 32 characters>
-   RED_TOKEN=<random, at least 32 characters, different from BLUE_TOKEN>
    LAB_INTERNAL_KEY=<same value as docker-lab/.env>
    ```
-   Generate a token with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
 2. Start the lab controller first (it creates the `backend` network):
    ```
    cd docker-lab
@@ -24,7 +21,11 @@ Built with FastAPI, Uvicorn and Pydantic v2, running in Docker.
    docker compose -f compose.dev.yml up
    ```
 4. Check it: `curl http://localhost:18080/health` returns `{"status":"ok"}`.
-5. Phones connect to `ws://<laptop IP>:18080/ws`.
+5. See the codes of the current match:
+   ```
+   docker exec game-server-dev python /srv/tools/codes.py
+   ```
+6. Phones connect to `ws://<laptop IP>:18080/ws` and type their team's code.
 
 Code changes in `app/` reload automatically in development.
 
@@ -32,7 +33,6 @@ Code changes in `app/` reload automatically in development.
 
 | Variable | Where | Default in code | Dev value | Meaning |
 |---|---|---|---|---|
-| `BLUE_TOKEN`, `RED_TOKEN` | `.env` | none (required) | | Team tokens, at least 32 characters, different |
 | `LAB_INTERNAL_KEY` | `.env` | empty | | Key for the lab controller; empty = no real lab |
 | `LAB_URL` | compose | empty | `http://lab:18081` | Lab controller address; empty = no real lab |
 | `RECON_SECONDS` | compose | 60 | 90 | Length of the recon phase |
@@ -40,6 +40,7 @@ Code changes in `app/` reload automatically in development.
 | `ATTACK_DELAY_SECONDS` | compose | 15 | 45 | Time between launching an attack and its landing |
 | `QUARANTINE_SECONDS` | compose | 20 | 20 | How long a quarantined device stays offline |
 | `HELLO_TIMEOUT_SECONDS` | compose | 5 | 120 | Time a new connection has to send its hello |
+| `CODES_FILE` | compose | `/tmp/iot-siege-codes.json` | | Where the current match codes are kept, inside the container |
 | `RATE_PER_SECOND` | compose | 10 | 10 | Messages a phone may send per second, on average |
 | `RATE_BURST` | compose | 20 | 20 | Messages a phone may send at once before the limit applies |
 
@@ -63,7 +64,7 @@ Every message from the server is an envelope:
 {"type": "state | effect | ack | error", "seq": 12, "server_time": 1797000000000, "data": {}}
 ```
 
-1. The phone opens the WebSocket and sends `{"type": "hello", "token": "..."}`.
+1. The phone opens the WebSocket and sends `{"type": "hello", "token": "<team code>"}`.
 2. The server answers `ack` with `{"role": "blue"}` or `{"role": "red"}`, then sends the state.
 3. Each action is `{"type": "action", "request_id": "abc-1", "action": "...", "data": {}}`, answered by `ack` or `error`.
 
@@ -83,7 +84,7 @@ Every message from the server is an envelope:
 
 Effects pushed to the phones: `match_started`, `new_match`, `attack_landed`, `attack_blocked`, `fix_confirmed`, `device_revealed`, `device_online`, `match_over`.
 
-Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`, `rate_limited`.
+Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`, `rate_limited`, `too_many_attempts`.
 
 Every state carries a `rules` block with all prices and card needs, so clients never keep their own copy.
 
@@ -103,7 +104,8 @@ The game never waits for the lab: phones get their answer at once, and lab jobs 
 
 ## Security
 
-- **Tokens**: one per team, at least 32 characters, compared in constant time (`hmac.compare_digest`) to block timing attacks.
+- **Per-match codes**: the server makes a new random code for each team at startup and at every new match (10 characters, about 50 bits, no look-alike characters). A leaked code dies with its match. Codes are compared in constant time (`hmac.compare_digest`) to block timing attacks, accepted in upper or lower case with or without the dash, kept in a file only the server user can read, and never written to the log. Players already connected stay connected when the codes change.
+- **Brute-force lockout**: 5 wrong codes from the same address within a minute block that address for a minute.
 - **Hello window**: a connection that does not identify itself in time is closed.
 - **Message limits**: 64 KB maximum per message, text only (binary frames refused), at most 8 open connections.
 - **Strict validation**: every action is checked by Pydantic in strict mode with unknown fields refused, then against role, phase and game rules.
@@ -115,11 +117,13 @@ The game never waits for the lab: phones get their answer at once, and lab jobs 
 - **Internal key**: the lab controller only accepts requests carrying `X-Internal-Key`; the server reaches it on the private `backend` network only.
 - **One phone per team**: a new login for a team replaces the old connection.
 
-## Test client
+## Test tools
 
 From the Kali VM, while the server runs:
 ```
-docker exec -it game-server-dev python /srv/tools/client.py blue
-docker exec -it game-server-dev python /srv/tools/client.py red
+docker exec -it -e BLUE_TOKEN="$(docker exec game-server-dev python /srv/tools/codes.py blue)" game-server-dev python /srv/tools/client.py blue
+docker exec -it -e RED_TOKEN="$(docker exec game-server-dev python /srv/tools/codes.py red)" game-server-dev python /srv/tools/client.py red
 ```
-It logs in with the team token from `.env` and lets you type actions as JSON lines.
+The client logs in with the current match code and lets you type actions as JSON lines.
+
+`tools/flood_test.py` checks the rate limit the same way (with `-e RED_TOKEN=...`).

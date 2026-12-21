@@ -2,6 +2,7 @@ import asyncio
 import hmac
 import json
 import os
+import secrets
 import time
 from contextlib import asynccontextmanager
 
@@ -14,26 +15,54 @@ from app.game import EFFECTS, now_ms, tick, view_for
 from app.lab import start_lab, tell_lab, tell_lab_clock
 
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
-MIN_TOKEN_LENGTH = 32
 MAX_CONNECTIONS = 8
 RATE_PER_SECOND = float(os.environ.get("RATE_PER_SECOND", "10"))
 RATE_BURST = float(os.environ.get("RATE_BURST", "20"))
 MAX_DROPPED = 50
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+CODE_LENGTH = 10
+CODES_FILE = os.environ.get("CODES_FILE", "/tmp/iot-siege-codes.json")
+MAX_FAILED_HELLOS = 5
+FAILED_WINDOW_SECONDS = 60
+
+CODES = {}
+failed_hellos = {}
 
 
-def load_token(name):
-    token = os.environ.get(name, "")
-    if len(token) < MIN_TOKEN_LENGTH:
-        raise RuntimeError(f"{name} must be set and at least {MIN_TOKEN_LENGTH} characters long")
-    return token
+def new_code():
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
 
 
-TOKENS = {
-    "blue": load_token("BLUE_TOKEN"),
-    "red": load_token("RED_TOKEN"),
-}
-if TOKENS["blue"] == TOKENS["red"]:
-    raise RuntimeError("BLUE_TOKEN and RED_TOKEN must be different")
+def readable(code):
+    return code[:5] + "-" + code[5:]
+
+
+def rotate_codes():
+    CODES["blue"] = new_code()
+    CODES["red"] = new_code()
+    while CODES["red"] == CODES["blue"]:
+        CODES["red"] = new_code()
+    temporary = CODES_FILE + ".tmp"
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w") as file:
+        json.dump({role: readable(code) for role, code in CODES.items()}, file)
+    os.replace(temporary, CODES_FILE)
+    print("New match codes are ready. To see them: docker exec game-server-dev python /srv/tools/codes.py")
+
+
+def normalise(text):
+    return "".join(char for char in text.upper() if char.isascii() and char.isalnum())
+
+
+def too_many_failures(address):
+    now = time.monotonic()
+    recent = [moment for moment in failed_hellos.get(address, []) if now - moment < FAILED_WINDOW_SECONDS]
+    failed_hellos[address] = recent
+    return len(recent) >= MAX_FAILED_HELLOS
+
+
+def record_failure(address):
+    failed_hellos.setdefault(address, []).append(time.monotonic())
 
 STATE = build_fake_state()
 CONNECTED = {}
@@ -57,6 +86,7 @@ async def game_clock():
 
 @asynccontextmanager
 async def lifespan(app):
+    rotate_codes()
     start_lab()
     clock = asyncio.create_task(game_clock())
     yield
@@ -81,8 +111,9 @@ def envelope(msg_type, seq, data):
 
 
 def find_role(token):
-    for role, expected in TOKENS.items():
-        if hmac.compare_digest(token.encode(), expected.encode()):
+    given = normalise(token).encode()
+    for role, code in CODES.items():
+        if hmac.compare_digest(given, code.encode()):
             return role
     return None
 
@@ -225,6 +256,8 @@ async def handle_action(player, text):
             await fail(player, msg.request_id, code, text)
             return
         tell_lab(STATE, msg.action, data, effects)
+    if any(effect["effect"] == "new_match" for effect in effects):
+        rotate_codes()
     await send_to(player, "ack", {"request_id": msg.request_id})
     if action_effect is not None:
         await broadcast_state()
@@ -260,8 +293,14 @@ async def ws_endpoint(websocket: WebSocket):
         if not isinstance(message, dict) or message.get("type") != "hello" or not isinstance(message.get("token"), str):
             await reject(player, "bad_request", "First message must be hello with a token")
             return
+        address = websocket.client.host if websocket.client else "unknown"
+        if too_many_failures(address):
+            print(f"login refused for {for_log(address)}: too many wrong codes")
+            await reject(player, "too_many_attempts", "Too many wrong codes, wait a minute")
+            return
         player.role = find_role(message["token"])
         if player.role is None:
+            record_failure(address)
             await reject(player, "bad_token", "Unknown token")
             return
         print(f"{player.role} connected")
