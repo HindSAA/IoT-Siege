@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from app.actions import RULES, ActionMessage
 from app.fake_state import build_fake_state
 from app.game import EFFECTS, now_ms, tick, view_for
-from app.lab import start_lab, tell_lab
+from app.lab import start_lab, tell_lab, tell_lab_clock
 
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
 MIN_TOKEN_LENGTH = 32
@@ -45,6 +45,7 @@ async def game_clock():
             effects = []
             if tick(STATE, now_ms(), effects):
                 await broadcast_state()
+            tell_lab_clock(STATE, effects)
             for effect in effects:
                 await broadcast_effect(effect)
         except Exception as error:
@@ -204,7 +205,7 @@ async def handle_action(player, text):
             code, text = problem
             await fail(player, msg.request_id, code, text)
             return
-        tell_lab(msg.action, data, effects)
+        tell_lab(STATE, msg.action, data, effects)
     await send_to(player, "ack", {"request_id": msg.request_id})
     if action_effect is not None:
         await broadcast_state()

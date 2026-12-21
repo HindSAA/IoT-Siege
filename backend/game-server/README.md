@@ -1,170 +1,122 @@
-# Game server (member 5)
+# IoT Siege: game server
 
-The IoT Siege game server: the referee of the match. Both phones connect to it over a WebSocket. It holds the game state, checks every action against the rules, runs the timers, and sends each player their own view of the game.
+The game server is the referee of IoT Siege. It holds the only copy of the game state, checks every action against the rules, runs the game clock, and pushes the result to both phones in real time over WebSockets. Phones only show the game and send actions; they never decide anything.
 
-**Current status: fake API.** The match starts directly in the `battle` phase with a fake scenario (4 devices, no real lab or scans yet). Cards, defences, countdowns, captures and the win all work, so the app can be built and tested against it. The real phases, lab and engine come next.
+Built with FastAPI, Uvicorn and Pydantic v2, running in Docker.
 
-The message format follows the team's JSON contract (`docs/`).
+## Run it (development)
 
-## Run it (Kali)
+1. Create `backend/game-server/.env` (never commit it):
+   ```
+   BLUE_TOKEN=<random, at least 32 characters>
+   RED_TOKEN=<random, at least 32 characters, different from BLUE_TOKEN>
+   LAB_INTERNAL_KEY=<same value as docker-lab/.env>
+   ```
+   Generate a token with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
+2. Start the lab controller first (it creates the `backend` network):
+   ```
+   cd docker-lab
+   docker compose -f docker-compose.controller.yml up -d --build
+   ```
+3. Start the game server:
+   ```
+   cd backend/game-server
+   docker compose -f compose.dev.yml up
+   ```
+4. Check it: `curl http://localhost:18080/health` returns `{"status":"ok"}`.
+5. Phones connect to `ws://<laptop IP>:18080/ws`.
 
-Requirements: Docker with Compose v2.20 or newer, and your user in the `docker` group.
+Code changes in `app/` reload automatically in development.
 
-**1. Create the tokens file (once).** In `backend/game-server/`, create a file named `.env`:
+## Settings
 
-```text
-BLUE_TOKEN=<token 1>
-RED_TOKEN=<token 2>
+| Variable | Where | Default in code | Dev value | Meaning |
+|---|---|---|---|---|
+| `BLUE_TOKEN`, `RED_TOKEN` | `.env` | none (required) | | Team tokens, at least 32 characters, different |
+| `LAB_INTERNAL_KEY` | `.env` | empty | | Key for the lab controller; empty = no real lab |
+| `LAB_URL` | compose | empty | `http://lab:18081` | Lab controller address; empty = no real lab |
+| `RECON_SECONDS` | compose | 60 | 90 | Length of the recon phase |
+| `BATTLE_SECONDS` | compose | 300 | 600 | Length of the battle; Blue wins when it ends |
+| `ATTACK_DELAY_SECONDS` | compose | 15 | 45 | Time between launching an attack and its landing |
+| `QUARANTINE_SECONDS` | compose | 20 | 20 | How long a quarantined device stays offline |
+| `HELLO_TIMEOUT_SECONDS` | compose | 5 | 120 | Time a new connection has to send its hello |
+
+## How a match flows
+
+```
+lobby -> build -> hide -> recon -> battle -> report -> (play again) -> lobby
 ```
 
-Generate each token with:
+- **Lobby**: both teams send `ready`. When both are ready, the match starts and the real lab is reset.
+- **Build** (Blue): place the 4 devices, buy protections with 10 credits, then `end_phase`.
+- **Hide** (Blue): hide devices in a clock, a potted plant or a book (never the HQ), then `end_phase`.
+- **Recon** (Red, timed): only `scout_drone` and reveals are allowed; attacks unlock in battle.
+- **Battle** (both, timed): Red plays attack cards, Blue defends. Credits and energy refill over time.
+- **Report**: Red wins by capturing the HQ (router); Blue wins if the HQ survives the battle timer. Either team can then send `new_match`.
 
-```bash
-python3 -c "import secrets; print(secrets.token_urlsafe(32))"
-```
+## Messages
 
-Tokens must be at least 32 characters long and different from each other, otherwise the server refuses to start. `.env` is ignored by Git: **never commit it, and never paste tokens in the team chat in clear**.
-
-**2. Start the server:**
-
-```bash
-cd backend/game-server
-docker compose -f compose.dev.yml up
-```
-
-Use `up --build` after changing the `Dockerfile` or `requirements.txt`. The dev setup reloads automatically when a Python file changes.
-
-**3. Check it:**
-
-```bash
-curl http://localhost:18080/health
-```
-
-Expected answer: `{"status":"ok"}`
-
-## Reach it from phones
-
-The VM's network adapter must be in **Bridged** mode (VirtualBox: Devices > Network > Network Settings > Attached to: Bridged Adapter, on the Wi-Fi card), so the VM gets its own address on the Wi-Fi.
-
-- Find the server's address with `ip -4 addr show`: it is the `inet 192.168.x.y` line.
-- Phones must be on the **same Wi-Fi**. School or public Wi-Fi often blocks devices from seeing each other: use the team's router or a personal hotspot.
-- Check from the phone's browser: `http://<server IP>:18080/health`
-- **After changing the VM's network or restarting networking in Kali, restart Docker**, or the container becomes unreachable:
-
-```bash
-sudo systemctl restart docker
-```
-
-- The address can change from one network to another: check it before each session.
-
-## Connect (for the Unity app)
-
-WebSocket URL: `ws://<server IP>:18080/ws`
-
-1. Open the connection.
-2. Send this as the **first** message (within 5 seconds in the real setup):
-
+Every message from the server is an envelope:
 ```json
-{"type": "hello", "token": "<Blue or Red token>"}
+{"type": "state | effect | ack | error", "seq": 12, "server_time": 1797000000000, "data": {}}
 ```
 
-3. The server answers with an `ack` containing your role, then a full `state`.
+1. The phone opens the WebSocket and sends `{"type": "hello", "token": "..."}`.
+2. The server answers `ack` with `{"role": "blue"}` or `{"role": "red"}`, then sends the state.
+3. Each action is `{"type": "action", "request_id": "abc-1", "action": "...", "data": {}}`, answered by `ack` or `error`.
 
-The token decides the role. A wrong or missing token gets an `error`, then the connection is closed (code 1008).
+| Action | Who | When | Data |
+|---|---|---|---|
+| `ready` | both | lobby | none |
+| `new_match` | both | report | none |
+| `place_device` | Blue | build | `device_id`, `position {x, y, z, rot_y}` |
+| `buy_protection` | Blue | build | `device_id`, `protection` |
+| `confirm_device` | Blue | build | `device_id` |
+| `hide_device` | Blue | hide | `device_id`, `hidden_in` |
+| `end_phase` | Blue | build, hide | none |
+| `play_card` | Red | recon (scout only), battle | `card`, `device_id`, `port` |
+| `reveal_device` | Red | recon, battle | `ghost_id`, then `label` + `confidence` (AI), or nothing (tap reveal, 3 energy) |
+| `apply_defence` | Blue | battle | `defence`, `device_id`, `port` (lock gate), `between` (firewall) |
+| `request_state` | both | any | none |
 
-### Every message from the server
+Effects pushed to the phones: `match_started`, `new_match`, `attack_landed`, `attack_blocked`, `fix_confirmed`, `device_revealed`, `device_online`, `match_over`.
 
-```json
-{"type": "state", "seq": 2, "server_time": 1765012345000, "data": {}}
+Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`.
+
+Every state carries a `rules` block with all prices and card needs, so clients never keep their own copy.
+
+## Real lab (member 1)
+
+When `LAB_URL` and `LAB_INTERNAL_KEY` are set, the server mirrors the game in the real containers:
+
+| In the game | In the lab |
+|---|---|
+| Match starts | reset, then start the 4 devices |
+| Protections bought, change guards, rebuild walls, stream password | the matching fix |
+| Lock gate | close that port |
+| Quarantine | disconnect the device from the lab network |
+| Rebuild, end of quarantine | rebuild, then re-close every port the game shows as closed |
+
+The game never waits for the lab: phones get their answer at once, and lab jobs run one at a time in the background. If the lab is down, the game keeps running on its own.
+
+## Security
+
+- **Tokens**: one per team, at least 32 characters, compared in constant time (`hmac.compare_digest`) to block timing attacks.
+- **Hello window**: a connection that does not identify itself in time is closed.
+- **Message limits**: 64 KB maximum per message, text only (binary frames refused), at most 8 open connections.
+- **Strict validation**: every action is checked by Pydantic in strict mode with unknown fields refused, then against role, phase and game rules.
+- **Replay protection**: a `request_id` can only be used once per connection.
+- **Red's filtered view**: Red never sees Blue's protections, hidden devices (only ghosts with random ids), or firewall rules, attacks and fixes on devices it has not found.
+- **Safe errors and logs**: errors never reveal internals; client text is logged with `repr` so it cannot fake log lines.
+- **Small surface**: API docs disabled, no server header, runs as a non-root user in production.
+- **Internal key**: the lab controller only accepts requests carrying `X-Internal-Key`; the server reaches it on the private `backend` network only.
+- **One phone per team**: a new login for a team replaces the old connection.
+
+## Test client
+
+From the Kali VM, while the server runs:
 ```
-
-| `type` | Meaning |
-| --- | --- |
-| `ack` | Your action was accepted. `data.request_id` says which one (`data.role` after `hello`) |
-| `error` | Your action was refused. `data.code` says why, `data.request_id` says which one (`null` if the message could not be read) |
-| `state` | The whole game as **you** may see it. Redraw everything from it |
-| `effect` | Something just happened: play its animation. It always comes **after** the matching `state` |
-
-- `seq` goes up by 1 per message. A gap means you missed one: send `request_state`.
-- Times are milliseconds since 1970 on the **server's** clock. For countdowns: `offset = server_time - phone clock`, then `remaining = lands_at - (phone clock + offset)`.
-- Red's state hides what Red has not found: hidden devices appear only as `ghosts`, and Red never gets `protections`.
-
-### Sending an action
-
-```json
-{"type": "action", "request_id": "r-1", "action": "play_card", "data": {"card": "spy", "device_id": "router", "port": 80}}
-```
-
-`request_id` must be unique per phone, 1 to 64 characters, using only letters, digits, `-` and `_`. Reusing one is refused.
-
-| `action` | Who | `data` |
-| --- | --- | --- |
-| `play_card` | Red | `card`, plus `device_id` and `port` (except for `scout_drone`) |
-| `apply_defence` | Blue | `defence` and `device_id`, plus `port` (for `lock_gate`) or `between` (for `firewall`) |
-| `request_state` | Both | `{}` |
-| `ready`, `place_device`, `buy_protection`, `confirm_device`, `hide_device`, `end_phase`, `reveal_device` | | Accepted by the format check, but the fake match is in `battle`, so they get `wrong_phase` for now |
-
-**Cards (energy):** `scout_drone` 2 (scans everything), `drone_swarm` 4 (needs `factory_login`), `sapper` 5 (needs `old_version`), `spy` 3 (needs `plain_http`), `artillery` 6 (any open port, damages health).
-
-**Defences (credits):** `change_guards` 2, `lock_gate` 3, `rebuild_walls` 3, `stream_password` 2 (camera only), `firewall` 2, `rebuild` 3, `quarantine` 1.
-
-Example defence:
-
-```json
-{"type": "action", "request_id": "b-1", "action": "apply_defence", "data": {"defence": "lock_gate", "device_id": "router", "port": 80}}
-```
-
-### Error codes
-
-`bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `weakness_missing`, `not_enough_energy`, `not_enough_credits`, `device_unavailable`
-
-### Effects
-
-| `effect` | When |
-| --- | --- |
-| `attack_landed` | An attack's countdown ended: the device is captured (Artillery: damaged) |
-| `attack_blocked` | Blue locked the gate in time |
-| `fix_confirmed` | A Blue defence worked |
-| `match_over` | HQ was captured: `winner` is `red` |
-
-### Unity notes
-
-- Parse JSON with **Newtonsoft** (`com.unity.nuget.newtonsoft-json`): Unity's `JsonUtility` cannot read `null` or dictionaries.
-- One connection per role: connecting again with the same token closes the old connection.
-- Energy and credits refill on their own, so a `state` can arrive at any time.
-
-## Test without a phone
-
-A test client runs inside the container. Each command is one "phone"; open one terminal per player:
-
-```bash
 docker exec -it game-server-dev python /srv/tools/client.py blue
 docker exec -it game-server-dev python /srv/tools/client.py red
-docker exec -it game-server-dev python /srv/tools/client.py
 ```
-
-The first two send `hello` automatically. The last one sends nothing, to test logins by hand. Type or paste one JSON message per line.
-
-## Dev settings (`compose.dev.yml`)
-
-| Variable | Real game | Dev | Meaning |
-| --- | --- | --- | --- |
-| `HELLO_TIMEOUT_SECONDS` | 5 | 120 | Time allowed to send `hello` after connecting |
-| `ATTACK_DELAY_SECONDS` | 15 | 60 | Time before an attack lands |
-
-## Security in place
-
-- Tokens checked in constant time, never logged, never in Git or in the image
-- Every message validated against the contract: unknown fields, wrong types and oversized messages (over 64 KB) are refused
-- Replay protection on `request_id`; roles and phases checked on the server only
-- Red's view filtered, including effects and side channels (firewall rules, attacks, fixes)
-- At most 8 open connections; connections without `hello` closed after the timeout
-- Logs escaped against log injection; `/docs` and the `server` header disabled; runs as a non-root user in the image
-
-## Known limits (fake API)
-
-- The match starts in `battle`: no lobby, build, hide or recon phases yet
-- Fixes are confirmed instantly (no real lab or re-scan yet)
-- The battle timer does not end the match yet
-- The fake match resets whenever the server restarts or reloads
-- Plain `ws://`: use it only on a private Wi-Fi
+It logs in with the team token from `.env` and lets you type actions as JSON lines.
