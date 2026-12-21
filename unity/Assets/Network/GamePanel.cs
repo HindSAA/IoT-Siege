@@ -458,6 +458,10 @@ public class GamePanel : MonoBehaviour
         {
             GameActions.Defend("rebuild", id);
         }
+        if (GameActions.IsOnline(dev) && Button("Quarantine " + GameActions.DefenceCost("quarantine")))
+        {
+            GameActions.Defend("quarantine", id);
+        }
         foreach (JObject port in GameActions.OpenPorts(dev))
         {
             int number = (int)port["port"];
