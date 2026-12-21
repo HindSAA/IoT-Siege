@@ -17,4 +17,4 @@ After Unity finishes importing the GLBs, use **IoT Siege → Build Member 4 AR P
 
 The dimensions are the asset authoring bounds, not measured dimensions of real products. Member 3 owns anchors, placement, shared-marker alignment and final scale. Check that the same device lands in the same location on both phones before the demo.
 
-Member 4's visual showcase is a separate editor gallery. The ten drone, recon, defense, hiding-spot and status-effect models are in `Assets/Models/Member4_Visuals/` and are not part of the five-device AR placement set.
+Member 4's current 3D presentation is `Assets/Scenes/Member4_Realistic_Game_Experience.unity`. The AR placement set above remains a separate five-prefab handoff for Member 3; use the realistic game-experience scene for the Member 4 showcase.

@@ -3,12 +3,11 @@
 ## Ready for the team
 
 - Five AR placement models, the manifest and five generated drag-and-drop prefabs are in the shared `develop` branch.
-- Ten visual-effect and gameplay-support models are in `unity/Assets/Models/Member4_Visuals/`.
+- The current 15-model realistic set is in `unity/Assets/Models/Member4_Realistic/`.
 - Seven reusable Unity `ParticleSystem` prefabs are in `unity/Assets/Prefabs/Member4_VFX/`: smoke, sparks, swarm pulse, shield pulse, ghost reveal, firewall activation and captured-flag burst.
 - The six one-shot effects destroy themselves after playback; stop the looping swarm effect when its gameplay event ends. They share the URP particle material in `unity/Assets/Materials/Member4_VFX/`.
-- The 15-model showcase was generated in Unity and displays all 15 imported models.
-- The realistic game-experience scene displays the separate 15-model hard-surface set. In Play mode, the IP camera sweeps, drones hover and spin their propellers, the sapper patrols, the shield and reveal props pulse, and the captured flag moves subtly.
-- The seven reusable VFX prefabs are placed on their matching preview models in that scene. Six one-shots demonstrate shield, reveal, firewall, smoke, sparks and captured-flag events; `Swarm_Pulse` loops with the drone swarm.
+- The single current Member 4 presentation is `unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity`. In Play mode, the IP camera sweeps, drones hover and spin their propellers, the sapper patrols, the shield and reveal props pulse, and the captured flag moves subtly.
+- The seven reusable VFX prefabs are placed on their matching models in that scene. Six one-shots demonstrate shield, reveal, firewall, smoke, sparks and captured-flag events; `Swarm_Pulse` loops with the drone swarm.
 - Nine mobile UI artboards, a visual-system sheet and a gallery are in `docs/member4-3d-ui/UI/`.
 - `UI/screen_contract.json` maps each artboard to the game data it should display and the states the UI needs.
 - `Assets/Editor/Member4ARPrefabBuilder.cs` creates five reusable Unity prefabs for Member 3.
