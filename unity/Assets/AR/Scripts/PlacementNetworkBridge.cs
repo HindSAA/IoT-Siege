@@ -3,7 +3,7 @@ using UnityEngine;
 public class PlacementNetworkBridge : MonoBehaviour
 {
     [SerializeField] PlacementManager placement;
-    [SerializeField] TMPro.TMP_Text statusLabel;   // optional: shows the last network result
+    [SerializeField] TMPro.TMP_Text statusLabel;   // optional
 
     NetworkClient net;
 
@@ -24,21 +24,17 @@ public class PlacementNetworkBridge : MonoBehaviour
 
     void OnPlaced(string id, Vector3 p, float rotY)
     {
-        if (net == null) { SetStatus("No NetworkClient"); return; }
-        if (!net.IsConnected || net.Role == null) { SetStatus("Not connected: placed locally only"); return; }
-        if (net.Role != "blue") { SetStatus("Role " + net.Role + ": only Blue places devices"); return; }
+        if (!GameActions.InGame) { SetStatus("Not connected: placed locally only"); return; }
+        if (!GameActions.IsBlue) { SetStatus("Only Blue places devices"); return; }
 
-        string requestId = net.Send("place_device", new
-        {
-            device_id = id,
-            position = new { x = R2(p.x), y = R2(p.y), z = R2(p.z), rot_y = Mathf.Round(rotY) }
-        });
+        string requestId = GameActions.Place(id, R2(p.x), R2(p.y), R2(p.z), rotY);
         SetStatus("place_device sent: " + id + " (" + requestId + ")");
     }
 
     void OnError(string requestId, string code, string message)
     {
-        SetStatus("Server refused " + requestId + ": " + code);
+        SetStatus("Server refused: " + code);
+        net.Send("request_state", null);   // redraw from the server's truth
     }
 
     void SetStatus(string text)

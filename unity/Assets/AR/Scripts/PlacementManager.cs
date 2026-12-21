@@ -19,8 +19,9 @@ public class PlacementManager : MonoBehaviour
     public class DevicePrefabEntry { public string deviceId; public GameObject prefab; }
 
     [SerializeField] Transform root;                      // MarkerRoot
-    [SerializeField] GameObject devicePrefab;             // fallback: the cube
+    [SerializeField] GameObject devicePrefab;             // fallback prefab
     [SerializeField] DevicePrefabEntry[] devicePrefabs;   // one prefab per device id
+    [SerializeField] bool loadLocalCache = false;         // offline fallback only; the server state is the truth
 
     // id, local position (relative to root), local rot_y
     public event System.Action<string, Vector3, float> DevicePlaced;
@@ -36,6 +37,10 @@ public class PlacementManager : MonoBehaviour
         return devicePrefab;
     }
 
+    public Transform GetDevice(string id) =>
+        placed.TryGetValue(id, out var go) && go != null ? go.transform : null;
+
+    // Called when the player places a device on this phone
     public void PlaceWorld(string id, Vector3 worldPos, float worldRotY)
     {
         Vector3 local = root.InverseTransformPoint(worldPos);
@@ -45,10 +50,35 @@ public class PlacementManager : MonoBehaviour
         DevicePlaced?.Invoke(id, local, localRot);
     }
 
+    // Called when the server state says where a device is (no event, no save)
+    public void ApplyRemote(string id, Vector3 local, float rotY)
+    {
+        if (placed.TryGetValue(id, out var go) && go != null)
+        {
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+        }
+        else Spawn(id, local, rotY);
+    }
+
+    public void RemoveExcept(HashSet<string> keep)
+    {
+        var remove = new List<string>();
+        foreach (var kv in placed)
+            if (!keep.Contains(kv.Key)) remove.Add(kv.Key);
+        foreach (var id in remove)
+        {
+            if (placed[id] != null) Destroy(placed[id]);
+            placed.Remove(id);
+        }
+    }
+
     void Spawn(string id, Vector3 local, float rotY)
     {
-        if (placed.TryGetValue(id, out var old)) Destroy(old);
-        var go = Instantiate(PrefabFor(id), root);
+        var prefab = PrefabFor(id);
+        if (prefab == null) { Debug.LogWarning("No prefab for " + id); return; }
+        if (placed.TryGetValue(id, out var old) && old != null) Destroy(old);
+        var go = Instantiate(prefab, root);
         go.transform.localPosition = local;
         go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
         placed[id] = go;
@@ -59,6 +89,7 @@ public class PlacementManager : MonoBehaviour
         var list = new List<SavedDevice>();
         foreach (var kv in placed)
         {
+            if (kv.Value == null) continue;
             var t = kv.Value.transform;
             list.Add(new SavedDevice
             {
@@ -93,17 +124,16 @@ public class PlacementManager : MonoBehaviour
 
     public void ClearSave()
     {
-        foreach (var go in placed.Values) Destroy(go);
+        foreach (var go in placed.Values) if (go != null) Destroy(go);
         placed.Clear();
         if (File.Exists(FilePath)) File.Delete(FilePath);
     }
 
-    // Android rarely calls OnApplicationQuit, so save when the app goes to the background
     void OnApplicationPause(bool paused) { if (paused) Save(); }
 
     void Start()
     {
         Debug.Log("Save file: " + FilePath);
-        Load();   // TEMPORARY: the marker will call Load() after alignment
+        if (loadLocalCache) Load();
     }
 }
