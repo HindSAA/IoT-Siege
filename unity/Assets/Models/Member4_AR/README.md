@@ -1,7 +1,7 @@
 # Member 4 AR models
 
-This folder contains the four IoT device models and the port-house fortress for Member 3's AR placement work. The ten visual-effect, drone, recon, and hiding-spot assets are in the neighboring `Member4_Visuals` folder.
+This folder contains the four IoT device models and the port-house fortress retained for Member 3's AR placement work. The complete current Member 4 game-visual set is in the neighboring `Member4_Realistic` folder.
 
-In Unity, open the `IoT Siege` menu and choose **Build Member 4 Visual Showcase** for a separate preview scene of all 15 Member 4 GLB assets. Imported animation clips are assigned a looping showcase controller when available. The showcase scene is not added to the game's build scenes.
+For the current 3D presentation, open `Assets/Scenes/Member4_Realistic_Game_Experience.unity` or choose **IoT Siege → Build Member 4 Game Experience**. The old visual-showcase scene has been removed to leave one current Member 4 presentation scene.
 
-The source art, Blender master, all 15 models, and UI screens are in `docs/member4-3d-ui/`. Adjust scale against the real AR targets in Member 3's anchor workflow. Member 3 owns anchors and interactions; these files provide visual assets only.
+The realistic Blender source, 15 current models, and UI screens are in `docs/member4-3d-ui/` and `Assets/Models/Member4_Realistic/`. Adjust AR scale against the real targets in Member 3's anchor workflow. Member 3 owns anchors and interactions; these files provide visual assets only.

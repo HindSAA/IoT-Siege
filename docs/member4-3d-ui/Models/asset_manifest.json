@@ -1,179 +1,23 @@
 {
-  "title": "IoT Siege - Member 4 assets",
-  "units": "meters",
-  "up_axis": "Z in Blender; exported glTF uses Y-up conversion",
-  "front_axis": "-Y",
+  "title": "IoT Siege - Member 4 current realistic model set",
+  "source_blend": "IoTSiege_Member4_Realistic_Master.blend",
+  "unity_scene": "../../../unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity",
+  "models_directory": "../../../unity/Assets/Models/Member4_Realistic/",
   "assets": [
-    {
-      "name": "IoTSiege_Member4_AssetPack",
-      "category": "combined_pack",
-      "file": "Models/IoTSiege_Member4_AssetPack.glb",
-      "dimensions_m": "multi-asset scene"
-    },
-    {
-      "name": "Router_Device",
-      "category": "device",
-      "dimensions_m": [
-        1.35,
-        0.78,
-        1.18
-      ],
-      "collection": "Router_Device",
-      "file": "Models/Router_Device.glb"
-    },
-    {
-      "name": "IP_Camera",
-      "category": "device",
-      "dimensions_m": [
-        0.92,
-        0.72,
-        0.78
-      ],
-      "collection": "IP_Camera",
-      "file": "Models/IP_Camera.glb"
-    },
-    {
-      "name": "Smart_Plug",
-      "category": "device",
-      "dimensions_m": [
-        0.6,
-        0.56,
-        0.75
-      ],
-      "collection": "Smart_Plug",
-      "file": "Models/Smart_Plug.glb"
-    },
-    {
-      "name": "Smart_Speaker",
-      "category": "device",
-      "dimensions_m": [
-        0.78,
-        0.72,
-        1.02
-      ],
-      "collection": "Smart_Speaker",
-      "file": "Models/Smart_Speaker.glb"
-    },
-    {
-      "name": "Port_House_Fortress",
-      "category": "fortress",
-      "dimensions_m": [
-        2.2,
-        1.45,
-        1.92
-      ],
-      "collection": "Port_House_Fortress",
-      "file": "Models/Port_House_Fortress.glb"
-    },
-    {
-      "name": "Scout_Drone",
-      "category": "attack_visual",
-      "dimensions_m": [
-        1.35,
-        1.35,
-        0.7
-      ],
-      "collection": "Scout_Drone",
-      "file": "Models/Scout_Drone.glb"
-    },
-    {
-      "name": "Drone_Swarm",
-      "category": "attack_visual",
-      "dimensions_m": [
-        2.8,
-        2.8,
-        1.8
-      ],
-      "collection": "Drone_Swarm",
-      "file": "Models/Drone_Swarm.glb"
-    },
-    {
-      "name": "Sapper_Bot",
-      "category": "attack_visual",
-      "dimensions_m": [
-        0.95,
-        0.78,
-        0.68
-      ],
-      "collection": "Sapper_Bot",
-      "file": "Models/Sapper_Bot.glb"
-    },
-    {
-      "name": "Shield_Dome",
-      "category": "defense_visual",
-      "dimensions_m": [
-        2.2,
-        2.2,
-        1.55
-      ],
-      "collection": "Shield_Dome",
-      "file": "Models/Shield_Dome.glb"
-    },
-    {
-      "name": "Firewall_Wall",
-      "category": "defense_visual",
-      "dimensions_m": [
-        2.6,
-        0.54,
-        1.8
-      ],
-      "collection": "Firewall_Wall",
-      "file": "Models/Firewall_Wall.glb"
-    },
-    {
-      "name": "Ghost_Reveal",
-      "category": "recon_visual",
-      "dimensions_m": [
-        1.25,
-        1.25,
-        1.5
-      ],
-      "collection": "Ghost_Reveal",
-      "file": "Models/Ghost_Reveal.glb"
-    },
-    {
-      "name": "Hidden_Clock",
-      "category": "hiding_object",
-      "dimensions_m": [
-        1.15,
-        0.55,
-        1.2
-      ],
-      "collection": "Hidden_Clock",
-      "file": "Models/Hidden_Clock.glb"
-    },
-    {
-      "name": "Hidden_Plant",
-      "category": "hiding_object",
-      "dimensions_m": [
-        1.2,
-        1.05,
-        1.65
-      ],
-      "collection": "Hidden_Plant",
-      "file": "Models/Hidden_Plant.glb"
-    },
-    {
-      "name": "Hidden_Book",
-      "category": "hiding_object",
-      "dimensions_m": [
-        1.15,
-        0.88,
-        0.62
-      ],
-      "collection": "Hidden_Book",
-      "file": "Models/Hidden_Book.glb"
-    },
-    {
-      "name": "Captured_Flag_VFX",
-      "category": "status_effect",
-      "dimensions_m": [
-        1.55,
-        1.1,
-        1.65
-      ],
-      "collection": "Captured_Flag_VFX",
-      "file": "Models/Captured_Flag_VFX.glb"
-    }
+    { "name": "Router_Device", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Router_Device.glb" },
+    { "name": "IP_Camera", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/IP_Camera.glb" },
+    { "name": "Smart_Plug", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Smart_Plug.glb" },
+    { "name": "Smart_Speaker", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Smart_Speaker.glb" },
+    { "name": "Port_House_Fortress", "category": "fortress", "file": "../../../unity/Assets/Models/Member4_Realistic/Port_House_Fortress.glb" },
+    { "name": "Scout_Drone", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Scout_Drone.glb" },
+    { "name": "Drone_Swarm", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Drone_Swarm.glb" },
+    { "name": "Sapper_Bot", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Sapper_Bot.glb" },
+    { "name": "Shield_Dome", "category": "defense_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Shield_Dome.glb" },
+    { "name": "Firewall_Wall", "category": "defense_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Firewall_Wall.glb" },
+    { "name": "Ghost_Reveal", "category": "recon_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Ghost_Reveal.glb" },
+    { "name": "Hidden_Clock", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Clock.glb" },
+    { "name": "Hidden_Plant", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Plant.glb" },
+    { "name": "Hidden_Book", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Book.glb" },
+    { "name": "Captured_Flag_VFX", "category": "status_effect", "file": "../../../unity/Assets/Models/Member4_Realistic/Captured_Flag_VFX.glb" }
   ]
 }

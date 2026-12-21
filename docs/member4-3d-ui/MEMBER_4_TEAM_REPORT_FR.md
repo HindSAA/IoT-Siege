@@ -1,11 +1,11 @@
 # IoT Siege - Bilan de la contribution Member 4
 
 **Périmètre : 3D, effets visuels et handoff UI**
-**Date : 9 décembre 2026 | Branche : `develop` | Dernier commit : `13b62bb`**
+**Date : 9 décembre 2026 | Branche : `develop`**
 
 ## Résumé pour l'équipe
 
-La base visuelle Member 4 est prête dans le dépôt partagé : modèles 3D pour l'AR et le gameplay, cinq prefabs de placement Unity, effets visuels, galerie de présentation et maquettes d'interface. La galerie Unity affiche les 15 modèles importés. Les prochaines étapes dépendent de l'intégration des ancres partagées par Member 3 et de la connexion de l'interface à l'état réel du jeu par Member 5.
+La base visuelle Member 4 est prête dans le dépôt partagé : un ensemble réaliste de 15 modèles 3D, cinq prefabs de placement Unity pour Member 3, effets visuels et maquettes d'interface. La scène `Member4_Realistic_Game_Experience` est la présentation 3D actuelle. Les prochaines étapes dépendent de l'intégration des ancres partagées par Member 3 et de la connexion de l'interface à l'état réel du jeu par Member 5.
 
 ## Livrables
 
@@ -15,9 +15,9 @@ La base visuelle Member 4 est prête dans le dépôt partagé : modèles 3D pour
 - Sources GLB, manifeste de dimensions et axes, et cinq prefabs glisser-déposer dans `unity/Assets/Prefabs/Member4_AR/`.
 - Le menu Unity **IoT Siege > Build Member 4 AR Prefabs** reconstruit les prefabs après import des modèles.
 
-### Modèles gameplay et effets - 10 objets
+### Modèles gameplay et effets - 15 objets actuels
 
-Scout Drone, Drone Swarm, Sapper Bot, Shield Dome, Firewall Wall, Ghost Reveal, Hidden Clock, Hidden Plant, Hidden Book et Captured Flag VFX. Ils sont rangés dans `unity/Assets/Models/Member4_Visuals/` et illustrés dans la galerie Unity.
+Routeur, caméra IP, prise connectée, enceinte connectée, forteresse Port House, Scout Drone, Drone Swarm, Sapper Bot, Shield Dome, Firewall Wall, Ghost Reveal, Hidden Clock, Hidden Plant, Hidden Book et Captured Flag VFX. L'ensemble actuel est rangé dans `unity/Assets/Models/Member4_Realistic/` et présenté dans la scène de jeu réaliste.
 
 ### Handoff UI - 9 écrans
 
@@ -26,9 +26,9 @@ Les neuf artboards SVG mobiles couvrent le placement, le choix d'une cachette, l
 ## Vérifications effectuées
 
 - Le projet est configuré pour Unity `6000.0.85f2`. Utiliser cette version dans Unity Hub.
-- La galerie `Member4_Visual_Showcase` s'ouvre et montre les 15 modèles.
+- La scène `Member4_Realistic_Game_Experience` est la seule scène de présentation 3D Member 4 conservée dans le projet.
 - Le générateur Unity a confirmé la création ou mise à jour de **5/5 prefabs AR**.
-- Le verrouillage des paquets Unity a été synchronisé et poussé avec le commit `13b62bb`. L'erreur « Project has invalid dependencies » rencontrée avec Unity 6.6 n'apparaît plus dans la version prévue.
+- Le verrouillage des paquets Unity est synchronisé dans le dépôt. L'erreur « Project has invalid dependencies » rencontrée avec Unity 6.6 n'apparaît plus dans la version prévue.
 - La Console affiche encore deux avertissements URP liés à des types PathTracing manquants dans `UniversalRenderPipelineGlobalSettings`. Ils n'empêchent pas l'affichage de la galerie ; ils restent à revoir lors de la préparation d'un build final.
 - Aucun APK/IPA ni test de synchronisation sur deux téléphones n'a été réalisé dans cette contribution.
 
@@ -44,7 +44,7 @@ Les neuf artboards SVG mobiles couvrent le placement, le choix d'une cachette, l
 
 ## Message oral prêt à partager
 
-> Ma partie Member 4 fournit les modèles 3D et effets visuels, cinq prefabs AR prêts à être placés, ainsi que neuf maquettes UI avec leur contrat de données. La galerie des 15 modèles est visible dans Unity 6.0.0.85f2 et le dépôt `develop` contient les livrables. Member 3 doit maintenant connecter et calibrer les prefabs sur l'ancre partagée ; Member 5 doit relier les écrans aux données réelles du jeu. La démo à deux téléphones viendra après ces intégrations.
+> Ma partie Member 4 fournit les modèles 3D réalistes et effets visuels, cinq prefabs AR prêts à être placés, ainsi que neuf maquettes UI avec leur contrat de données. La scène de jeu présente les 15 modèles ; le dépôt `develop` contient les livrables. Member 3 doit maintenant connecter et calibrer les prefabs sur l'ancre partagée ; Member 5 doit relier les écrans aux données réelles du jeu. La démo à deux téléphones viendra après ces intégrations.
 
 ## Fichiers utiles
 
