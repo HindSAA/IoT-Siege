@@ -48,13 +48,13 @@ public class ConnectForm : MonoBehaviour
         GUI.skin.button.fontSize = 24;
         GUI.skin.textField.fontSize = 24;
 
-        var toggleGui = new Rect(Screen.width - 160, 20, 140, 60);
+        var toggleGui = new Rect(Screen.width - 160, 80, 140, 60);
         toggleScreen = ToScreen(toggleGui);
         if (GUI.Button(toggleGui, open ? "Hide" : "Net")) open = !open;
 
         if (!open) { panelScreen = default; return; }
 
-        var panelGui = new Rect(20, 20, Mathf.Min(760f, Screen.width - 200f), 480);
+        var panelGui = new Rect(20, 80, Mathf.Min(760f, Screen.width - 200f), 480);
         panelScreen = ToScreen(panelGui);
         GUILayout.BeginArea(panelGui, GUI.skin.box);
 
