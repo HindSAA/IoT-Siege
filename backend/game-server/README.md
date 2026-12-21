@@ -40,6 +40,8 @@ Code changes in `app/` reload automatically in development.
 | `ATTACK_DELAY_SECONDS` | compose | 15 | 45 | Time between launching an attack and its landing |
 | `QUARANTINE_SECONDS` | compose | 20 | 20 | How long a quarantined device stays offline |
 | `HELLO_TIMEOUT_SECONDS` | compose | 5 | 120 | Time a new connection has to send its hello |
+| `RATE_PER_SECOND` | compose | 10 | 10 | Messages a phone may send per second, on average |
+| `RATE_BURST` | compose | 20 | 20 | Messages a phone may send at once before the limit applies |
 
 ## How a match flows
 
@@ -81,7 +83,7 @@ Every message from the server is an envelope:
 
 Effects pushed to the phones: `match_started`, `new_match`, `attack_landed`, `attack_blocked`, `fix_confirmed`, `device_revealed`, `device_online`, `match_over`.
 
-Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`.
+Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`, `rate_limited`.
 
 Every state carries a `rules` block with all prices and card needs, so clients never keep their own copy.
 
@@ -105,6 +107,7 @@ The game never waits for the lab: phones get their answer at once, and lab jobs 
 - **Hello window**: a connection that does not identify itself in time is closed.
 - **Message limits**: 64 KB maximum per message, text only (binary frames refused), at most 8 open connections.
 - **Strict validation**: every action is checked by Pydantic in strict mode with unknown fields refused, then against role, phase and game rules.
+- **Rate limiting**: each phone may send 10 messages per second on average, with bursts of 20. Extra messages are dropped before they are read or logged, with one warning per second at most, so a flood cannot make the server work harder or fill the logs. A phone that keeps flooding is disconnected.
 - **Replay protection**: a `request_id` can only be used once per connection.
 - **Red's filtered view**: Red never sees Blue's protections, hidden devices (only ghosts with random ids), or firewall rules, attacks and fixes on devices it has not found.
 - **Safe errors and logs**: errors never reveal internals; client text is logged with `repr` so it cannot fake log lines.

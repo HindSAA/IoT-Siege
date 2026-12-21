@@ -16,6 +16,9 @@ from app.lab import start_lab, tell_lab, tell_lab_clock
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
 MIN_TOKEN_LENGTH = 32
 MAX_CONNECTIONS = 8
+RATE_PER_SECOND = float(os.environ.get("RATE_PER_SECOND", "10"))
+RATE_BURST = float(os.environ.get("RATE_BURST", "20"))
+MAX_DROPPED = 50
 
 
 def load_token(name):
@@ -91,6 +94,22 @@ class Player:
         self.role = None
         self.seen_requests = set()
         self.lock = asyncio.Lock()
+        self.allowance = RATE_BURST
+        self.last_check = time.monotonic()
+        self.dropped = 0
+        self.warned_at = 0.0
+
+
+def within_rate(player):
+    now = time.monotonic()
+    player.allowance = min(RATE_BURST, player.allowance + (now - player.last_check) * RATE_PER_SECOND)
+    player.last_check = now
+    if player.allowance >= 1:
+        player.allowance -= 1
+        player.dropped = 0
+        return True
+    player.dropped += 1
+    return False
 
 
 async def send_to(player, msg_type, data):
@@ -250,6 +269,16 @@ async def ws_endpoint(websocket: WebSocket):
         await join(player)
         while True:
             text = await receive_from(player)
+            if not within_rate(player):
+                if player.dropped > MAX_DROPPED:
+                    print(f"{player.role} kept flooding, closing the connection")
+                    await reject(player, "rate_limited", "Too many messages")
+                    return
+                if time.monotonic() - player.warned_at >= 1:
+                    player.warned_at = time.monotonic()
+                    print(f"{player.role} is sending too fast, messages dropped")
+                    await fail(player, None, "rate_limited", "Too many messages, slow down")
+                continue
             if text is None:
                 await fail(player, None, "bad_request", "Messages must be text")
                 continue
