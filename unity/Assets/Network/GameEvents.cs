@@ -16,6 +16,7 @@ public static class GameEvents
     public static event Action<string, string, string, int> AttackLaunched;
     public static event Action<string> AttackEnded;
     public static event Action<string> DeviceOnline;
+    public static event Action<string, int?, string, bool> FixVerified;
 
     private static string lastPhase;
     private static readonly HashSet<string> pendingAttacks = new HashSet<string>();
@@ -105,6 +106,11 @@ public static class GameEvents
                 break;
             case "device_online":
                 Safe(() => DeviceOnline?.Invoke(deviceId));
+                break;
+            case "fix_verified":
+                string check = (string)effect["check"];
+                bool verified = effect["verified"]?.Type == JTokenType.Boolean && (bool)effect["verified"];
+                Safe(() => FixVerified?.Invoke(deviceId, port, check, verified));
                 break;
             case "match_over":
                 string winner = (string)effect["winner"];
