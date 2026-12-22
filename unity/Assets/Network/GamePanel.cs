@@ -66,6 +66,12 @@ public class GamePanel : MonoBehaviour
 
     public static Rect PanelRect { get; private set; }
 
+    public static bool Compact { get; set; }
+
+    public static bool DrawerOpen { get; private set; }
+
+    private bool wasCompact;
+
     public static bool IsPointerOverPanel(Vector2 screenPosition)
     {
         return PanelRect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
@@ -119,6 +125,18 @@ public class GamePanel : MonoBehaviour
 
     private void Update()
     {
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.Touchscreen screen = UnityEngine.InputSystem.Touchscreen.current;
+        if (screen != null && screen.primaryTouch.press.isPressed)
+        {
+            Vector2 position = screen.primaryTouch.position.ReadValue();
+            Vector2 delta = screen.primaryTouch.delta.ReadValue();
+            if (IsPointerOverPanel(position))
+            {
+                scroll.y += delta.y / scale;
+            }
+        }
+#else
         if (Input.touchCount == 1)
         {
             Touch touch = Input.GetTouch(0);
@@ -127,6 +145,7 @@ public class GamePanel : MonoBehaviour
                 scroll.y += touch.deltaPosition.y / scale;
             }
         }
+#endif
     }
 
     private void OnConnected(string role)
@@ -217,12 +236,29 @@ public class GamePanel : MonoBehaviour
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
         float width = Screen.width / scale;
         float height = Screen.height / scale;
+        if (Compact != wasCompact)
+        {
+            collapsed = Compact;
+            wasCompact = Compact;
+        }
+        DrawerOpen = Compact && !collapsed;
+        if (Compact && collapsed)
+        {
+            Rect handle = new Rect(width - 130, height * 0.5f, 120, 48);
+            PanelRect = new Rect(handle.x * scale, handle.y * scale, handle.width * scale, handle.height * scale);
+            if (GUI.Button(handle, "ACTIONS"))
+            {
+                collapsed = false;
+            }
+            DrawBanner(width);
+            return;
+        }
         float panelHeight = collapsed ? 64f : Mathf.Max(200f, height * panelHeightShare);
         Rect area = new Rect(10, height - panelHeight - 10, width - 20, panelHeight);
         PanelRect = new Rect(area.x * scale, area.y * scale, area.width * scale, area.height * scale);
         GUI.Box(area, "", GUI.skin.box);
         GUILayout.BeginArea(area);
-        if (Button(collapsed ? "Show panel" : "Hide panel"))
+        if (Button(Compact ? "Close actions" : collapsed ? "Show panel" : "Hide panel"))
         {
             collapsed = !collapsed;
         }
@@ -241,6 +277,11 @@ public class GamePanel : MonoBehaviour
             GUILayout.EndScrollView();
         }
         GUILayout.EndArea();
+        DrawBanner(width);
+    }
+
+    private void DrawBanner(float width)
+    {
         if (banner != null && Time.realtimeSinceStartup < bannerUntil)
         {
             bannerStyle.normal.textColor = bannerColour;
