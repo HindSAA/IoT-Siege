@@ -61,7 +61,10 @@ The certificate is self-signed, so the app does not trust it through a certifica
 |---|---|---|---|---|
 | `LAB_INTERNAL_KEY` | `.env` | empty | | Key for the lab controller; empty = no real lab |
 | `LAB_URL` | compose | empty | `http://lab:18081` | Lab controller address; empty = no real lab |
-| `RECON_SECONDS` | compose | 60 | 90 | Length of the recon phase |
+| `ENGINE_KEY` | `.env` | empty | | Key for the security engine (its `INTERNAL_KEY`); empty = no scan checks |
+| `ENGINE_URL` | compose | empty | `http://security-engine:18082` | Security engine address; empty = no scan checks |
+| `VERIFY_DELAY_SECONDS` | compose | 1.5 | | Wait after the lab applies a fix before the scan check |
+| `RECON_SECONDS` | compose | 60 | 30 | Length of the recon phase |
 | `BATTLE_SECONDS` | compose | 300 | 600 | Length of the battle; Blue wins when it ends |
 | `ATTACK_DELAY_SECONDS` | compose | 15 | 45 | Time between launching an attack and its landing |
 | `QUARANTINE_SECONDS` | compose | 20 | 20 | How long a quarantined device stays offline |
@@ -108,7 +111,7 @@ Every message from the server is an envelope:
 | `apply_defence` | Blue | battle | `defence`, `device_id`, `port` (lock gate), `between` (firewall) |
 | `request_state` | both | any | none |
 
-Effects pushed to the phones: `match_started`, `new_match`, `attack_landed`, `attack_blocked`, `fix_confirmed`, `device_revealed`, `device_online`, `match_over`.
+Effects pushed to the phones: `match_started`, `new_match`, `attack_landed`, `attack_blocked`, `fix_confirmed`, `device_revealed`, `device_online`, `match_over`, and to Blue only `fix_verified` (`device_id`, `port`, `check`, `verified`).
 
 Error codes: `bad_request`, `bad_token`, `wrong_role`, `wrong_phase`, `invalid_target`, `not_enough_credits`, `not_enough_energy`, `weakness_missing`, `device_unavailable`, `rate_limited`, `too_many_attempts`.
 
@@ -127,6 +130,17 @@ When `LAB_URL` and `LAB_INTERNAL_KEY` are set, the server mirrors the game in th
 | Rebuild, end of quarantine | rebuild, then re-close every port the game shows as closed |
 
 The game never waits for the lab: phones get their answer at once, and lab jobs run one at a time in the background. If the lab is down, the game keeps running on its own.
+
+## Security engine (member 2)
+
+When `ENGINE_URL` and `ENGINE_KEY` are set, the security engine double-checks real lab fixes with a real scan:
+
+| Fix in the lab | Check by the engine (`/check/fix`) |
+|---|---|
+| Lock gate, Turn off Telnet | `lock_gate`: nmap confirms the port is closed |
+| Change password, Change guards | `change_guards`: a real login with the factory password fails (telnet, or ssh on the speaker) |
+
+The check runs about 1.5 s after the lab answers OK, because the lab recreates the container during a password change. The result goes to Blue as `fix_verified` and appears in the events and in the match report ("real scan verified"). The game never waits for the engine and never changes a result because of it: a scan takes several seconds, too slow to sit inside a match. Firmware and stream password are not checked, because the engine detects old versions only through the online NVD database and does not test the camera stream. If the engine is down, the server logs one line and the game keeps running.
 
 ## Security
 
