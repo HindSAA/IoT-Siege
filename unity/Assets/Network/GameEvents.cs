@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -12,8 +13,12 @@ public static class GameEvents
     public static event Action<string, int?> DefenceApplied;
     public static event Action<string> DeviceRevealed;
     public static event Action<string> MatchOver;
+    public static event Action<string, string, string, int> AttackLaunched;
+    public static event Action<string> AttackEnded;
+    public static event Action<string> DeviceOnline;
 
     private static string lastPhase;
+    private static readonly HashSet<string> pendingAttacks = new HashSet<string>();
 
     public static void Attach(NetworkClient client)
     {
@@ -26,17 +31,51 @@ public static class GameEvents
     private static void OnDisconnected(int code)
     {
         lastPhase = null;
+        pendingAttacks.Clear();
     }
 
     private static void OnState(JObject state)
     {
         string phase = (string)state["phase"];
-        if (phase == lastPhase)
+        if (phase != lastPhase)
         {
-            return;
+            lastPhase = phase;
+            Safe(() => PhaseChanged?.Invoke(phase));
         }
-        lastPhase = phase;
-        Safe(() => PhaseChanged?.Invoke(phase));
+        TrackAttacks(state);
+    }
+
+    private static void TrackAttacks(JObject state)
+    {
+        HashSet<string> current = new HashSet<string>();
+        if (state["attacks"] is JArray attacks)
+        {
+            foreach (JToken attack in attacks)
+            {
+                if ((string)attack["status"] != "pending")
+                {
+                    continue;
+                }
+                string id = (string)attack["id"];
+                current.Add(id);
+                if (!pendingAttacks.Contains(id))
+                {
+                    string card = (string)attack["card"];
+                    string deviceId = (string)attack["device_id"];
+                    int port = (int)attack["port"];
+                    Safe(() => AttackLaunched?.Invoke(id, card, deviceId, port));
+                }
+            }
+        }
+        foreach (string id in pendingAttacks)
+        {
+            if (!current.Contains(id))
+            {
+                Safe(() => AttackEnded?.Invoke(id));
+            }
+        }
+        pendingAttacks.Clear();
+        pendingAttacks.UnionWith(current);
     }
 
     private static void OnEffect(NetworkClient client, JObject effect)
@@ -63,6 +102,9 @@ public static class GameEvents
                 break;
             case "device_revealed":
                 Safe(() => DeviceRevealed?.Invoke(deviceId));
+                break;
+            case "device_online":
+                Safe(() => DeviceOnline?.Invoke(deviceId));
                 break;
             case "match_over":
                 string winner = (string)effect["winner"];
