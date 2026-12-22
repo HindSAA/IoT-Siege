@@ -1,3 +1,29 @@
+
 services:
-  # IoT lab services will be configured here.
-  # Add containers as the team implements the lab.
+  security-engine:
+    build:
+      context: ./backend/security-engine
+      dockerfile: Dockerfile
+
+    container_name: security-engine
+
+    env_file:
+      - .env
+
+    ports:
+      - "18082:18082"
+
+    networks:
+      - iot_lab
+      - backend
+
+    restart: unless-stopped
+
+networks:
+  iot_lab:
+    external: true
+    name: iot_lab
+
+  backend:
+    name: backend
+    driver: bridge
