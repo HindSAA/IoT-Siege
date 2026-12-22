@@ -60,6 +60,16 @@ public class GamePanel : MonoBehaviour
     private float bannerUntil;
     private GUIStyle titleStyle;
     private GUIStyle bannerStyle;
+    private bool collapsed;
+
+    [SerializeField] private float panelHeightShare = 0.45f;
+
+    public static Rect PanelRect { get; private set; }
+
+    public static bool IsPointerOverPanel(Vector2 screenPosition)
+    {
+        return PanelRect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+    }
 
     private NetworkClient Client => NetworkClient.Instance;
 
@@ -102,12 +112,17 @@ public class GamePanel : MonoBehaviour
         Client.ErrorReceived -= OnError;
     }
 
+    private void OnDisable()
+    {
+        PanelRect = Rect.zero;
+    }
+
     private void Update()
     {
         if (Input.touchCount == 1)
         {
             Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Moved)
+            if (touch.phase == TouchPhase.Moved && IsPointerOverPanel(touch.position))
             {
                 scroll.y += touch.deltaPosition.y / scale;
             }
@@ -202,23 +217,34 @@ public class GamePanel : MonoBehaviour
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1f));
         float width = Screen.width / scale;
         float height = Screen.height / scale;
-        GUILayout.BeginArea(new Rect(10, 10, width - 20, height - 20));
-        scroll = GUILayout.BeginScrollView(scroll);
-        if (GameActions.InGame)
+        float panelHeight = collapsed ? 64f : Mathf.Max(200f, height * panelHeightShare);
+        Rect area = new Rect(10, height - panelHeight - 10, width - 20, panelHeight);
+        PanelRect = new Rect(area.x * scale, area.y * scale, area.width * scale, area.height * scale);
+        GUI.Box(area, "", GUI.skin.box);
+        GUILayout.BeginArea(area);
+        if (Button(collapsed ? "Show panel" : "Hide panel"))
         {
-            DrawGame();
+            collapsed = !collapsed;
         }
-        else
+        if (!collapsed)
         {
-            DrawConnect();
+            scroll = GUILayout.BeginScrollView(scroll);
+            if (GameActions.InGame)
+            {
+                DrawGame();
+            }
+            else
+            {
+                DrawConnect();
+            }
+            DrawLog();
+            GUILayout.EndScrollView();
         }
-        DrawLog();
-        GUILayout.EndScrollView();
         GUILayout.EndArea();
         if (banner != null && Time.realtimeSinceStartup < bannerUntil)
         {
             bannerStyle.normal.textColor = bannerColour;
-            GUI.Box(new Rect(10, height * 0.4f, width - 20, 110), banner, bannerStyle);
+            GUI.Box(new Rect(10, 20, width - 20, 110), banner, bannerStyle);
         }
     }
 
