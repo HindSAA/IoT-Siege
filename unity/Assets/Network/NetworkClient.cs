@@ -1,6 +1,11 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Security;
 using System.Net.WebSockets;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,6 +18,11 @@ public class NetworkClient : MonoBehaviour
     public static NetworkClient Instance { get; private set; }
 
     private const int MaxMessageBytes = 1024 * 1024;
+    private const int Sha256HexLength = 64;
+
+    [SerializeField] private string pinnedCertificateSha256 = "";
+
+    private static string activePin = "";
 
     public event Action<string> Connected;
     public event Action<JObject> StateReceived;
@@ -55,6 +65,12 @@ public class NetworkClient : MonoBehaviour
         requestCounter = 0;
         sessionTag = Guid.NewGuid().ToString("N").Substring(0, 8);
         int closeCode = 0;
+        if (url.StartsWith("wss://", StringComparison.OrdinalIgnoreCase) && !PrepareSecureConnection())
+        {
+            ErrorReceived?.Invoke(null, "no_pin", "wss needs the server certificate fingerprint in the Network Client settings");
+            Disconnected?.Invoke(0);
+            return;
+        }
         try
         {
             await socket.ConnectAsync(new Uri(url), cancel.Token);
@@ -72,6 +88,45 @@ public class NetworkClient : MonoBehaviour
         }
         Role = null;
         Disconnected?.Invoke(closeCode);
+    }
+
+    private bool PrepareSecureConnection()
+    {
+        activePin = NormalisePin(pinnedCertificateSha256);
+        if (activePin.Length != Sha256HexLength)
+        {
+            Debug.LogWarning("[Net] No valid certificate fingerprint set, refusing wss");
+            return false;
+        }
+        ServicePointManager.ServerCertificateValidationCallback = CheckCertificate;
+        var property = typeof(ClientWebSocketOptions).GetProperty("RemoteCertificateValidationCallback");
+        if (property != null && property.CanWrite)
+        {
+            property.SetValue(socket.Options, new RemoteCertificateValidationCallback(CheckCertificate));
+        }
+        return true;
+    }
+
+    private static bool CheckCertificate(object sender, X509Certificate certificate, X509Chain chain, SslPolicyErrors errors)
+    {
+        if (certificate != null && activePin.Length == Sha256HexLength)
+        {
+            using (SHA256 sha = SHA256.Create())
+            {
+                string fingerprint = BitConverter.ToString(sha.ComputeHash(certificate.GetRawCertData())).Replace("-", "");
+                if (fingerprint == activePin)
+                {
+                    return true;
+                }
+            }
+            Debug.LogWarning("[Net] The server certificate does not match the pinned fingerprint, connection refused");
+        }
+        return errors == SslPolicyErrors.None;
+    }
+
+    private static string NormalisePin(string pin)
+    {
+        return new string((pin ?? "").Where(Uri.IsHexDigit).ToArray()).ToUpperInvariant();
     }
 
     public void Disconnect()
