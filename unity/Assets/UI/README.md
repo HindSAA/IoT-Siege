@@ -1,15 +1,15 @@
 
 # Member 4 UI visual handoff
 
-The source contains nine 430 × 932 SVG artboards in `docs/member4-3d-ui/UI/`, plus the visual-system sheet and a browser gallery. Start with `preview.html`; use `screen_contract.json` as the screen-to-game-state handoff.
+The source contains nine 430 × 932 SVG artboards in `docs/member4-3d-ui/UI/`, plus the visual-system sheet and a browser gallery. The Unity handoff also includes a tenth Lobby screen. Start with `preview.html`; use `screen_contract.json` as the screen-to-game-state handoff.
 
 ## Generate the Unity Canvas prefabs
 
 1. Open the Unity project and let Unity finish importing and compiling.
 2. Choose **IoT Siege → Build Member 4 UI Screen Prefabs**.
-3. Find the nine visual-only prefabs in `Assets/Prefabs/Member4_UI/`.
+3. Find the ten visual-only prefabs in `Assets/Prefabs/Member4_UI/`, including `10_LobbyScreen`.
 
-These prefabs provide named text and button objects for Member 5 to connect. They contain sample display values and no game-state bindings or button callbacks. Keep the SVGs as the visual reference and use `screen_contract.json` for the intended data and states.
+The Lobby prefab contains TMP input fields for the server address and match code, plus named Connect and Ready controls. The attack, hide, build and defense prefabs include the Spy and Artillery cards, book spot, device protection controls, incoming attack panel and Lock Gate action. These prefabs provide named text and button objects for Member 5 to connect. They contain sample display values and no game-state bindings or button callbacks. Keep the SVGs as the visual reference and use `screen_contract.json` for the intended data and states.
 
 ## Screens
 
@@ -22,6 +22,7 @@ These prefabs provide named text and button objects for Member 5 to connect. The
 7. Match report
 8. Victory
 9. Defeat
+10. Lobby / connect and ready
 
 The artboards define appearance and example content. Member 5 owns Canvas input, card availability, timers, health, credits, navigation, server events and real match values. Bind every displayed risk/CVE/re-scan/result to the actual game or security-engine response; do not use sample labels as scan results. The illustrated attacks are visual effects only.
 
