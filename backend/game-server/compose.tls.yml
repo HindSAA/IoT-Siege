@@ -1,0 +1,5 @@
+services:
+  game-server:
+    volumes:
+      - ./certs:/srv/certs:ro
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--reload", "--ws-max-size", "65536", "--no-server-header", "--ssl-keyfile", "/srv/certs/server.key", "--ssl-certfile", "/srv/certs/server.crt"]

@@ -8,6 +8,7 @@ services:
       LAB_INTERNAL_KEY: ${LAB_INTERNAL_KEY:?set LAB_INTERNAL_KEY in .env}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - lab-data:/data
     ports:
       - "127.0.0.1:18081:18081"
     networks:
@@ -16,3 +17,5 @@ services:
 networks:
   backend:
     name: backend
+volumes:
+  lab-data:

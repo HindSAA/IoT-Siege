@@ -8,14 +8,15 @@ import hmac
 import json
 import os
 import secrets
-from typing import Literal, Optional
+import threading
+from typing import Annotated, Literal, Optional
 
 import docker
 from docker.errors import NotFound
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 KEY = os.environ.get("LAB_INTERNAL_KEY", "")
 NET = os.environ.get("LAB_NETWORK", "iot_lab")
@@ -24,6 +25,8 @@ PREFIX = os.environ.get("LAB_SUBNET_PREFIX", "172.28.56")
 # vulnerable versions (open point of the contract).
 FW_OLD = os.environ.get("FW_OLD_TAG", "0.1")
 FW_NEW = os.environ.get("FW_NEW_TAG", "0.1")
+FW_STATE = os.environ.get("FW_STATE", "/data/firewall.json")
+_fw_lock = threading.Lock()
 
 DeviceId = Literal["router", "camera", "plug", "speaker"]
 
@@ -61,9 +64,15 @@ class ApplyBody(BaseModel):
     port: Optional[int] = None
 
 
+class FirewallBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    between: Annotated[list[DeviceId], Field(min_length=2, max_length=2)]
+
+
 class RebuildBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     protections: Protections = Protections()
+    closed_ports: list[int] = []
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -139,6 +148,41 @@ def check_protections(did, prot):
         raise LabError(400, "invalid_target")
 
 
+def load_rules():
+    try:
+        with open(FW_STATE) as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return []
+
+
+def save_rules(rules):
+    os.makedirs(os.path.dirname(FW_STATE) or ".", exist_ok=True)
+    tmp = FW_STATE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(rules, f)
+    os.replace(tmp, FW_STATE)
+
+
+def fw_exec(c, did, peer, op, strict=True):
+    """Add (-I) or remove (-D) the DROP rules between did and peer, inside did."""
+    cont = get_container(c, did)
+    if cont is None or cont.status != "running":
+        return
+    ip = DEVICES[peer]["ip"]
+    for chain, flag in (("INPUT", "-s"), ("OUTPUT", "-d")):
+        code, _ = cont.exec_run(["iptables", op, chain, flag, ip, "-j", "DROP"])
+        if code != 0 and strict:
+            raise LabError(500, "firewall_failed")
+
+
+def reapply_firewall(c, did):
+    for rule in load_rules():
+        if did in rule["between"]:
+            peer = rule["between"][1 - rule["between"].index(did)]
+            fw_exec(c, did, peer, "-I")
+
+
 def recreate(c, did, prot, closed):
     ensure_network(c)
     old = get_container(c, did)
@@ -151,11 +195,12 @@ def recreate(c, did, prot, closed):
         name=d["container"],
         environment=build_env(did, prot, closed),
         labels={"iotsiege.protections": json.dumps(prot), "iotsiege.closed": json.dumps(sorted(closed))},
-        host_config=c.api.create_host_config(mem_limit="128m", pids_limit=128),
+        host_config=c.api.create_host_config(mem_limit="128m", pids_limit=128, cap_add=["NET_ADMIN"]),
         networking_config=c.api.create_networking_config(
             {NET: c.api.create_endpoint_config(ipv4_address=d["ip"])}),
     )["Id"]
     c.api.start(cid)
+    reapply_firewall(c, did)
     return {"id": did, "ip": d["ip"], "status": "running"}
 
 
@@ -197,7 +242,10 @@ def apply(did: DeviceId, body: ApplyBody):
 def rebuild(did: DeviceId, body: RebuildBody):
     prot = body.protections.model_dump()
     check_protections(did, prot)
-    return recreate(dk(), did, prot, set())
+    closed = set(body.closed_ports)
+    if not closed <= DEVICES[did]["ports"]:
+        raise LabError(400, "invalid_target")
+    return recreate(dk(), did, prot, closed)
 
 
 @app.post("/devices/{did}/quarantine", dependencies=[Depends(auth)])
@@ -211,14 +259,53 @@ def quarantine(did: DeviceId):
     return {"ok": True}
 
 
+@app.post("/devices/{did}/unquarantine", dependencies=[Depends(auth)])
+def unquarantine(did: DeviceId):
+    c = dk()
+    cont = get_container(c, did)
+    if cont is None:
+        raise LabError(409, "not_started")
+    if not on_network(cont):
+        # Same fixed IP, no recreation: protections and closed ports are kept.
+        c.networks.get(NET).connect(cont, ipv4_address=DEVICES[did]["ip"])
+    return {"ok": True}
+
+
 @app.post("/firewall", dependencies=[Depends(auth)])
-def firewall_add():
-    raise LabError(501, "not_implemented")
+def firewall_add(body: FirewallBody):
+    a, b = body.between
+    if a == b:
+        raise LabError(400, "invalid_target")
+    c = dk()
+    with _fw_lock:
+        rules = load_rules()
+        for r in rules:
+            if set(r["between"]) == {a, b}:
+                return {"id": r["id"]}
+        for did in (a, b):
+            cont = get_container(c, did)
+            if cont is None or cont.status != "running" or not on_network(cont):
+                raise LabError(409, "not_started")
+        fw_exec(c, a, b, "-I")
+        fw_exec(c, b, a, "-I")
+        rule = {"id": "fw-" + secrets.token_hex(3), "between": [a, b]}
+        save_rules(rules + [rule])
+    return {"id": rule["id"]}
 
 
 @app.delete("/firewall/{fw_id}", dependencies=[Depends(auth)])
 def firewall_del(fw_id: str):
-    raise LabError(501, "not_implemented")
+    c = dk()
+    with _fw_lock:
+        rules = load_rules()
+        rule = next((r for r in rules if r["id"] == fw_id), None)
+        if rule is None:
+            raise LabError(404, "unknown_firewall")
+        a, b = rule["between"]
+        fw_exec(c, a, b, "-D", strict=False)
+        fw_exec(c, b, a, "-D", strict=False)
+        save_rules([r for r in rules if r["id"] != fw_id])
+    return {"ok": True}
 
 
 @app.get("/devices", dependencies=[Depends(auth)])
@@ -238,6 +325,8 @@ def devices():
 @app.post("/reset", dependencies=[Depends(auth)])
 def reset():
     c = dk()
+    with _fw_lock:
+        save_rules([])
     for did in DEVICES:
         cont = get_container(c, did)
         if cont is not None:

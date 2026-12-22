@@ -8,7 +8,7 @@ from app.fake_state import build_fake_state
 ATTACK_DELAY_MS = int(float(os.environ.get("ATTACK_DELAY_SECONDS", "15")) * 1000)
 RECON_MS = int(float(os.environ.get("RECON_SECONDS", "60")) * 1000)
 BATTLE_MS = int(float(os.environ.get("BATTLE_SECONDS", "300")) * 1000)
-QUARANTINE_MS = 20000
+QUARANTINE_MS = int(float(os.environ.get("QUARANTINE_SECONDS", "20")) * 1000)
 ARTILLERY_DAMAGE = 30
 REVEAL_MIN_CONFIDENCE = 0.6
 REFILL_EVERY_MS = {"red": 3000, "blue": 5000}
@@ -339,6 +339,7 @@ def tick(state, now, effects):
         if dev["status_until"] is not None and dev["status_until"] <= now:
             dev["status"] = "online"
             dev["status_until"] = None
+            effects.append({"effect": "device_online", "device_id": dev["id"]})
             changed = True
     ends_at = state["phase_ends_at"]
     if ends_at is not None and now >= ends_at:
