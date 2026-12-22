@@ -750,7 +750,7 @@ public class ReportView : ScreenView
                 SetText(Slots[i] + "StatusText", timeline[index].Status);
             }
         }
-        SetText("ScanAndRescanResultsText", "DEFENCES APPLIED " + Flow.Defences + "  /  HIDDEN DEVICES FOUND " + Flow.Revealed);
+        SetText("ScanAndRescanResultsText", "DEFENCES " + Flow.Defences + "  /  REAL SCAN VERIFIED " + Flow.Verified + (Flow.NotVerified > 0 ? ", NOT " + Flow.NotVerified : "") + "  /  HIDDEN FOUND " + Flow.Revealed);
         SetText("ReportDataDisclaimerText", "Recorded on this phone from the server's live events.");
     }
 }

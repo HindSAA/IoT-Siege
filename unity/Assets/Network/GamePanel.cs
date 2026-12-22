@@ -98,6 +98,7 @@ public class GamePanel : MonoBehaviour
         GameEvents.DefenceApplied += OnDefenceApplied;
         GameEvents.DeviceRevealed += OnDeviceRevealed;
         GameEvents.MatchOver += OnMatchOver;
+        GameEvents.FixVerified += OnFixVerified;
     }
 
     private void OnDestroy()
@@ -109,6 +110,7 @@ public class GamePanel : MonoBehaviour
         GameEvents.DefenceApplied -= OnDefenceApplied;
         GameEvents.DeviceRevealed -= OnDeviceRevealed;
         GameEvents.MatchOver -= OnMatchOver;
+        GameEvents.FixVerified -= OnFixVerified;
         if (Client == null)
         {
             return;
@@ -195,6 +197,12 @@ public class GamePanel : MonoBehaviour
     private void OnDefenceApplied(string deviceId, int? port)
     {
         Show("Defence applied on " + GameActions.DeviceName(deviceId) + PortText(port), GameActions.IsBlue);
+    }
+
+    private void OnFixVerified(string deviceId, int? port, string check, bool verified)
+    {
+        string what = check == "lock_gate" ? "port " + port + " closed" : "factory password gone";
+        AddLog("Real scan: " + GameActions.DeviceName(deviceId) + " " + what + (verified ? ", verified" : ", NOT verified"));
     }
 
     private void OnDeviceRevealed(string deviceId)

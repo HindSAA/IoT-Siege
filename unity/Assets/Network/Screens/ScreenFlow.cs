@@ -57,6 +57,8 @@ public class ScreenFlow : MonoBehaviour
     public int Landed { get; private set; }
     public int Defences { get; private set; }
     public int Revealed { get; private set; }
+    public int Verified { get; private set; }
+    public int NotVerified { get; private set; }
     public string ShownScreen => shown == null ? null : shown.Root.name;
 
     private void Awake()
@@ -110,6 +112,7 @@ public class ScreenFlow : MonoBehaviour
         GameEvents.DeviceRevealed += OnDeviceRevealed;
         GameEvents.MatchOver += OnMatchOver;
         GameEvents.NewMatch += OnNewMatch;
+        GameEvents.FixVerified += OnFixVerified;
     }
 
     private void OnDisable()
@@ -123,6 +126,7 @@ public class ScreenFlow : MonoBehaviour
         GameEvents.DeviceRevealed -= OnDeviceRevealed;
         GameEvents.MatchOver -= OnMatchOver;
         GameEvents.NewMatch -= OnNewMatch;
+        GameEvents.FixVerified -= OnFixVerified;
         GamePanel.Compact = false;
     }
 
@@ -314,7 +318,7 @@ public class ScreenFlow : MonoBehaviour
     private void OnMatchStarted()
     {
         timeline.Clear();
-        Blocked = Landed = Defences = Revealed = 0;
+        Blocked = Landed = Defences = Revealed = Verified = NotVerified = 0;
         matchStartedAt = Time.realtimeSinceStartup;
         SelectedDeviceId = "router";
         Record("Match started", "LOBBY  /  BUILD");
@@ -359,6 +363,21 @@ public class ScreenFlow : MonoBehaviour
     {
         Defences++;
         Record("Defence applied on " + Name(deviceId), "DEFENCE  /  APPLIED");
+    }
+
+    private void OnFixVerified(string deviceId, int? port, string check, bool verified)
+    {
+        string what = check == "lock_gate" ? "port " + port + " closed" : "factory password gone";
+        if (verified)
+        {
+            Verified++;
+            Record(Name(deviceId) + ": " + what + ", confirmed by a real scan", "SCAN  /  VERIFIED");
+        }
+        else
+        {
+            NotVerified++;
+            Record(Name(deviceId) + ": " + what + ", not confirmed by the real scan", "SCAN  /  NOT VERIFIED");
+        }
     }
 
     private void OnDeviceRevealed(string deviceId)
