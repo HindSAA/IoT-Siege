@@ -1,0 +1,53 @@
+name: ai-detector
+
+on:
+  pull_request:
+    paths:
+      - "ai-detector/**"
+      - ".github/workflows/ai-detector.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  model-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ONNX tools
+        run: pip install onnx==1.23.2 onnxruntime==1.32.0
+
+      - name: Check the detector model
+        run: |
+          python - <<'PY'
+          import os
+          import onnx
+          import onnxruntime as ort
+
+          path = "ai-detector/models/yolo11s.onnx"
+          size = os.path.getsize(path)
+          print("size (bytes):", size)
+          assert size > 1_000_000, "file is a Git LFS pointer, the model was not fetched"
+
+          model = onnx.load(path)
+          onnx.checker.check_model(model)
+          opset = {o.domain or "ai.onnx": o.version for o in model.opset_import}["ai.onnx"]
+          session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+          inp = session.get_inputs()[0]
+          out = session.get_outputs()[0]
+          print("opset:", opset)
+          print("input:", inp.name, inp.shape)
+          print("output:", out.name, out.shape)
+
+          assert opset == 15, "opset must be 15 (Unity Sentis)"
+          assert inp.name == "images" and inp.shape == [1, 3, 640, 640], "unexpected input"
+          assert out.name == "output0" and out.shape == [1, 84, 8400], "unexpected output"
+          print("model OK")
+          PY

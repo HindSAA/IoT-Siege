@@ -1,0 +1,21 @@
+name: iot-siege-lab
+services:
+  lab:
+    build: ./controller
+    image: iot-siege/lab-controller:0.1
+    container_name: lab-controller
+    environment:
+      LAB_INTERNAL_KEY: ${LAB_INTERNAL_KEY:?set LAB_INTERNAL_KEY in .env}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - lab-data:/data
+    ports:
+      - "127.0.0.1:18081:18081"
+    networks:
+      - backend
+    restart: unless-stopped
+networks:
+  backend:
+    name: backend
+volumes:
+  lab-data:

@@ -1,0 +1,23 @@
+{
+  "title": "IoT Siege - Member 4 current realistic model set",
+  "source_blend": "IoTSiege_Member4_Realistic_Master.blend",
+  "unity_scene": "../../../unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity",
+  "models_directory": "../../../unity/Assets/Models/Member4_Realistic/",
+  "assets": [
+    { "name": "Router_Device", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Router_Device.glb" },
+    { "name": "IP_Camera", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/IP_Camera.glb" },
+    { "name": "Smart_Plug", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Smart_Plug.glb" },
+    { "name": "Smart_Speaker", "category": "device", "file": "../../../unity/Assets/Models/Member4_Realistic/Smart_Speaker.glb" },
+    { "name": "Port_House_Fortress", "category": "fortress", "file": "../../../unity/Assets/Models/Member4_Realistic/Port_House_Fortress.glb" },
+    { "name": "Scout_Drone", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Scout_Drone.glb" },
+    { "name": "Drone_Swarm", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Drone_Swarm.glb" },
+    { "name": "Sapper_Bot", "category": "attack_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Sapper_Bot.glb" },
+    { "name": "Shield_Dome", "category": "defense_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Shield_Dome.glb" },
+    { "name": "Firewall_Wall", "category": "defense_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Firewall_Wall.glb" },
+    { "name": "Ghost_Reveal", "category": "recon_visual", "file": "../../../unity/Assets/Models/Member4_Realistic/Ghost_Reveal.glb" },
+    { "name": "Hidden_Clock", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Clock.glb" },
+    { "name": "Hidden_Plant", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Plant.glb" },
+    { "name": "Hidden_Book", "category": "hiding_object", "file": "../../../unity/Assets/Models/Member4_Realistic/Hidden_Book.glb" },
+    { "name": "Captured_Flag_VFX", "category": "status_effect", "file": "../../../unity/Assets/Models/Member4_Realistic/Captured_Flag_VFX.glb" }
+  ]
+}

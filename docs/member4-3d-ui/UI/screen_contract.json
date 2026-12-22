@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "visual_only": true,
+  "owner_for_runtime_behavior": "Member 5",
+  "design_system": "00_visual_system.svg",
+  "artboard_size_px": [430, 932],
+  "note": "Field names below describe information to bind, not an API schema. Map them to the actual Unity/server state. Never present sample values as real scan or match results.",
+  "screens": [
+    {
+      "id": "build",
+      "asset": "01_build.svg",
+      "show_when": "build phase",
+      "bind": ["active_team", "credits", "phase_time_remaining", "device_types", "placed_device_count", "shared_anchor_status"],
+      "actions": ["select device type", "place on shared room anchor"],
+      "states": ["ready", "selected", "placement preview", "placed", "unavailable"]
+    },
+    {
+      "id": "hide",
+      "asset": "02_hide.svg",
+      "show_when": "hide phase",
+      "bind": ["hiding_spots", "recognition_confidence", "selected_spot", "phase_time_remaining"],
+      "actions": ["select hiding spot", "confirm selection"],
+      "states": ["unselected", "selected", "recognized", "unavailable"]
+    },
+    {
+      "id": "device_inspector",
+      "asset": "03_device_inspector.svg",
+      "show_when": "a device or gate is selected",
+      "bind": ["device_name", "address", "ports", "services", "versions", "cve_ids", "risk_state", "repair_options"],
+      "actions": ["close inspector", "request a permitted repair"],
+      "states": ["safe", "review", "exposed", "repair pending"]
+    },
+    {
+      "id": "recon",
+      "asset": "04_recon.svg",
+      "show_when": "recon or scan phase",
+      "bind": ["scan_state", "revealed_targets", "drone_state", "result_time_remaining"],
+      "actions": ["request recon using the game action"],
+      "states": ["idle", "scanning", "revealed", "expired"]
+    },
+    {
+      "id": "attack_cards",
+      "asset": "05_attack_cards.svg",
+      "show_when": "battle phase, attacker turn",
+      "bind": ["cards", "card_costs", "prerequisites", "credits", "selected_target", "turn_time_remaining"],
+      "actions": ["select available card", "select target", "confirm game action"],
+      "states": ["available", "selected", "locked", "insufficient credits", "resolving"]
+    },
+    {
+      "id": "defenses",
+      "asset": "06_defenses.svg",
+      "show_when": "battle phase, defender turn",
+      "bind": ["device_health", "firewall_state", "repair_options", "repair_costs", "credits", "turn_time_remaining"],
+      "actions": ["select defense", "request repair or rebuild"],
+      "states": ["ready", "selected", "blocked", "repair pending"]
+    },
+    {
+      "id": "match_report",
+      "asset": "07_match_report.svg",
+      "show_when": "match report opened",
+      "bind": ["event_timeline", "device_count", "scan_and_rescan_results", "winner", "score"],
+      "actions": ["open event detail", "return to results"],
+      "states": ["loading", "complete", "partial data"]
+    },
+    {
+      "id": "victory",
+      "asset": "08_victory.svg",
+      "show_when": "authoritative match state says this team won",
+      "bind": ["winner", "hq_health", "devices_safe", "credits", "report_available"],
+      "actions": ["open match report", "return to room"],
+      "states": ["complete"]
+    },
+    {
+      "id": "defeat",
+      "asset": "09_defeat.svg",
+      "show_when": "authoritative match state says this team lost",
+      "bind": ["winner", "hq_health", "devices_lost", "event_count", "report_available"],
+      "actions": ["open match report", "return to room"],
+      "states": ["complete"]
+    }
+  ]
+}

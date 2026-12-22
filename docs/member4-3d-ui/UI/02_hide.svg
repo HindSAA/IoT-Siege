@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="932" viewBox="0 0 430 932" role="img" aria-labelledby="title desc">
+  <title id="title">Hide — camoufler un appareil — IoT Siege</title><desc id="desc">Maquette visuelle mobile, rôle BLUE, phase Hide. Design uniquement, sans logique de jeu.</desc><defs>
+    <linearGradient id="room" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#efe8d8"/><stop offset=".62" stop-color="#d5cbb8"/><stop offset="1" stop-color="#aa9b83"/></linearGradient>
+    <linearGradient id="night-hide" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c1c30"/><stop offset="1" stop-color="#07111e"/></linearGradient>
+    <linearGradient id="hud" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08111f" stop-opacity=".94"/><stop offset="1" stop-color="#08111f" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow-hide"><stop stop-color="#39a7ff" stop-opacity=".46"/><stop offset="1" stop-color="#39a7ff" stop-opacity="0"/></radialGradient>
+    <filter id="soft-hide" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <pattern id="grid-hide" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#6c8cac" stroke-opacity=".13" stroke-width="1"/></pattern>
+  </defs><rect width="430" height="932" fill="#091422"/><g>
+    <rect x="0" y="142" width="430" height="520" fill="url(#room)"/>
+    <path d="M0 464H430V650H0Z" fill="#c8baa2"/>
+    <path d="M0 474L430 435V478L0 520Z" fill="#b8a88e" opacity=".72"/>
+    <path d="M0 504L430 466" stroke="#f3ead7" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M0 607L430 565" stroke="#a18e73" stroke-opacity=".52" stroke-width="2"/>
+    <path d="M24 625L24 659M402 588L402 659" stroke="#705f4b" stroke-width="8" opacity=".65"/>
+    <path d="M325 204V417M341 204V417" stroke="#fff9e8" stroke-opacity=".55" stroke-width="2"/>
+    <rect x="318" y="190" width="101" height="187" fill="#f7f0e0" opacity=".50"/>
+    <path d="M0 142H430" stroke="#fff7e6" stroke-opacity=".54" stroke-width="2"/>
+  </g>
+  <g>
+    <rect x="0" y="0" width="430" height="150" fill="url(#hud)"/>
+    <circle cx="28" cy="31" r="5" fill="#39a7ff"/><text x="42" y="36" fill="#eaf2fb" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="13" font-weight="750" letter-spacing=".6">IoT SIEGE</text>
+    <rect x="256" y="17" width="148" height="26" rx="13" fill="#111f30" stroke="#39a7ff" stroke-width="1"/><text x="330" y="35" fill="#39a7ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">BLUE  /  DEFENDER</text>
+    <rect x="22" y="59" width="386" height="1" fill="#ffffff" opacity=".15"/>
+    <rect x="22" y="72" width="70" height="5" rx="3" fill="#39a7ff" stroke="none" stroke-width="1"/><text x="57" y="92" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="750" text-anchor="middle">BUILD</text><rect x="100" y="72" width="70" height="5" rx="3" fill="#39a7ff" stroke="none" stroke-width="1"/><text x="135" y="92" fill="#ecf3fb" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="750" text-anchor="middle">HIDE</text><rect x="178" y="72" width="70" height="5" rx="3" fill="#31445a" stroke="none" stroke-width="1"/><text x="213" y="92" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="750" text-anchor="middle">RECON</text><rect x="256" y="72" width="70" height="5" rx="3" fill="#31445a" stroke="none" stroke-width="1"/><text x="291" y="92" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="750" text-anchor="middle">BATTLE</text><rect x="334" y="72" width="70" height="5" rx="3" fill="#31445a" stroke="none" stroke-width="1"/><text x="369" y="92" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="750" text-anchor="middle">REPORT</text>
+    <text x="24" y="125" fill="#ecf3fb" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="18" font-weight="800" text-anchor="start">HIDE</text>
+    <rect x="258" y="104" width="64" height="26" rx="13" fill="#101d2d" stroke="#ecf3fb" stroke-width="1"/><text x="290" y="122" fill="#ecf3fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">01:30</text>
+    <text x="337" y="116" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="700" text-anchor="middle">CREDITS</text><text x="382" y="125" fill="#ffb84d" font-family="IBM Plex Mono,Consolas,monospace" font-size="16" font-weight="800" text-anchor="middle">8</text>
+  </g><g>
+    <ellipse cx="102" cy="482" rx="55" ry="8" fill="#07111e" opacity=".16"/>
+    <circle cx="102" cy="412" r="46" fill="#8e6545" stroke="#65472f" stroke-width="5"/>
+    <circle cx="102" cy="412" r="37" fill="#eee2c9"/>
+    <circle cx="102" cy="412" r="3" fill="#202c37"/>
+    <path d="M102 412L102 387M102 412L123 420" stroke="#263342" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="102" cy="412" r="2" fill="#263342"/>
+    <path d="M52 461Q102 449 152 461V477Q102 488 52 477Z" fill="#806349"/>
+    <path d="M315 479L330 416L384 416L400 479Z" fill="#bc5a3e"/>
+    <ellipse cx="357" cy="415" rx="27" ry="8" fill="#553c29"/>
+    <path d="M357 416Q320 378 334 347Q357 365 357 410Q358 359 385 342Q392 381 357 416Q371 370 407 372Q397 406 357 416Z" fill="#2e7a54"/>
+    <path d="M360 413Q348 362 356 332M354 410Q333 369 326 355M360 409Q380 370 395 357" stroke="#79bd85" stroke-width="3"/>
+  </g><rect x="24" y="170" width="182" height="42" rx="11" fill="#102338" stroke="#34506b" stroke-width="1"/><text x="115" y="188" fill="#a7dcff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="800" text-anchor="middle">HIDE DEVICE</text><text x="115" y="204" fill="#ecf3fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" text-anchor="middle">Choose a real object</text><circle cx="102" cy="412" r="60" fill="none" stroke="#73e2ff" stroke-width="2" stroke-dasharray="5 5"/><circle cx="102" cy="412" r="72" fill="none" stroke="#73e2ff" stroke-opacity=".45" stroke-width="1"/><rect x="57" y="508" width="93" height="26" rx="13" fill="#102a37" stroke="#73e2ff" stroke-width="1"/><text x="103.5" y="526" fill="#73e2ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">CLOCK  /  92%</text><rect x="293" y="508" width="99" height="26" rx="13" fill="#172a26" stroke="#4ed597" stroke-width="1"/><text x="342.5" y="526" fill="#4ed597" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">PLANT  /  64%</text><g>
+    <path d="M0 638Q0 622 18 622H412Q430 622 430 640V932H0Z" fill="#0c1726" stroke="#30465f" stroke-width="1"/>
+    <rect x="24" y="640" width="32" height="4" rx="2" fill="#7890a8" opacity=".7"/>
+    <text x="24" y="675" fill="#ecf3fb" font-family="Space Grotesk,Inter,Arial,sans-serif" font-size="13" font-weight="800" text-anchor="start">CHOOSE A HIDING SPOT</text>
+    <text x="24" y="698" fill="#91a5bc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" text-anchor="start">The AI can reveal a device when it recognizes its object</text>
+    <circle cx="404" cy="670" r="5" fill="#39a7ff"/>
+    <rect x="24" y="716" width="382" height="50" rx="12" fill="#132339" stroke="#30465f" stroke-width="1"/><text x="44" y="737" fill="#ecf3fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start">Clock on desk</text><text x="44" y="754" fill="#91a5bc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="500" text-anchor="start">Detection confidence  ·  92%</text><rect x="332" y="728" width="60" height="26" rx="13" fill="#123042" stroke="#73e2ff" stroke-width="1"/><text x="362" y="746" fill="#73e2ff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">SELECT</text><rect x="24" y="776" width="382" height="50" rx="12" fill="#132339" stroke="#30465f" stroke-width="1"/><text x="44" y="797" fill="#ecf3fb" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="start">Potted plant</text><text x="44" y="814" fill="#91a5bc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="500" text-anchor="start">Detection confidence  ·  64%</text><rect x="332" y="788" width="60" height="26" rx="13" fill="#122b25" stroke="#4ed597" stroke-width="1"/><text x="362" y="806" fill="#4ed597" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">SELECT</text><rect x="24" y="842" width="382" height="48" rx="13" fill="#39a7ff" stroke="none" stroke-width="1"/><text x="215" y="872" fill="#07111e" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="750" text-anchor="middle">HIDE DEVICE</text><text x="24" y="901" fill="#91a5bc" font-family="IBM Plex Mono,Consolas,monospace" font-size="8" font-weight="700" text-anchor="start">DEVICE STAYS INVISIBLE UNTIL RECOGNIZED</text>
+    <rect x="155" y="908" width="120" height="5" rx="3" fill="#d7e1ec" opacity=".86"/>
+  </g>
+  </svg>

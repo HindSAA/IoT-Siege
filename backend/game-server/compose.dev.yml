@@ -1,0 +1,27 @@
+services:
+  game-server:
+    build: .
+    image: iot-siege/game-server:dev
+    container_name: game-server-dev
+    user: root
+    ports:
+      - "18080:18080"
+    volumes:
+      - ./app:/srv/app
+      - ./tools:/srv/tools:ro
+    env_file: .env
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+      HELLO_TIMEOUT_SECONDS: "120"
+      ATTACK_DELAY_SECONDS: "45"
+      RECON_SECONDS: "90"
+      BATTLE_SECONDS: "600"
+      LAB_URL: "http://lab:18081"
+    networks:
+      - default
+      - backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "18080", "--reload", "--ws-max-size", "65536", "--no-server-header"]
+
+networks:
+  backend:
+    external: true
