@@ -14,9 +14,10 @@ services:
       WATCHFILES_FORCE_POLLING: "true"
       HELLO_TIMEOUT_SECONDS: "120"
       ATTACK_DELAY_SECONDS: "45"
-      RECON_SECONDS: "90"
+      RECON_SECONDS: "30"
       BATTLE_SECONDS: "600"
       LAB_URL: "http://lab:18081"
+      ENGINE_URL: "http://security-engine:18082"
     networks:
       - default
       - backend

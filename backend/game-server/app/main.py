@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from app.actions import RULES, ActionMessage
 from app.fake_state import build_fake_state
 from app.game import EFFECTS, now_ms, tick, view_for
+from app.engine import set_reporter, start_engine
 from app.lab import start_lab, tell_lab, tell_lab_clock
 
 HELLO_TIMEOUT_SECONDS = float(os.environ.get("HELLO_TIMEOUT_SECONDS", "5"))
@@ -88,6 +89,8 @@ async def game_clock():
 async def lifespan(app):
     rotate_codes()
     start_lab()
+    start_engine()
+    set_reporter(report_to_blue)
     clock = asyncio.create_task(game_clock())
     yield
     clock.cancel()
@@ -162,6 +165,16 @@ def can_see(role, effect):
         return True
     visible = {dev["id"] for dev in view_for("red", STATE)["devices"]}
     return effect["device_id"] in visible
+
+
+async def report_to_blue(effect):
+    player = CONNECTED.get("blue")
+    if player is None:
+        return
+    try:
+        await send_to(player, "effect", effect)
+    except (WebSocketDisconnect, RuntimeError):
+        pass
 
 
 async def broadcast_effect(effect):
