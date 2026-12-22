@@ -64,6 +64,7 @@ class ApplyBody(BaseModel):
 class RebuildBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     protections: Protections = Protections()
+    closed_ports: list[int] = []
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -197,7 +198,10 @@ def apply(did: DeviceId, body: ApplyBody):
 def rebuild(did: DeviceId, body: RebuildBody):
     prot = body.protections.model_dump()
     check_protections(did, prot)
-    return recreate(dk(), did, prot, set())
+    closed = set(body.closed_ports)
+    if not closed <= DEVICES[did]["ports"]:
+        raise LabError(400, "invalid_target")
+    return recreate(dk(), did, prot, closed)
 
 
 @app.post("/devices/{did}/quarantine", dependencies=[Depends(auth)])
@@ -208,6 +212,18 @@ def quarantine(did: DeviceId):
         raise LabError(409, "not_started")
     if on_network(cont):
         c.networks.get(NET).disconnect(cont, force=True)
+    return {"ok": True}
+
+
+@app.post("/devices/{did}/unquarantine", dependencies=[Depends(auth)])
+def unquarantine(did: DeviceId):
+    c = dk()
+    cont = get_container(c, did)
+    if cont is None:
+        raise LabError(409, "not_started")
+    if not on_network(cont):
+        # Same fixed IP, no recreation: protections and closed ports are kept.
+        c.networks.get(NET).connect(cont, ipv4_address=DEVICES[did]["ip"])
     return {"ok": True}
 
 
