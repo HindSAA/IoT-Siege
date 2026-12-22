@@ -107,6 +107,7 @@ public class StateRenderer : MonoBehaviour
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
         if (ConnectForm.IsBlocked(pos)) return;
+        if (GamePanel.IsPointerOverPanel(pos)) return;
 
         var ray = Camera.main.ScreenPointToRay(pos);
         foreach (var hit in Physics.RaycastAll(ray, 20f))
