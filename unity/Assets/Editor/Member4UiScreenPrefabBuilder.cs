@@ -15,7 +15,7 @@ public static class Member4UiScreenPrefabBuilder
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
     private static readonly Color Navy = Hex("091422");
-    private static readonly Color Panel = Hex("122238");
+    private static readonly Color PanelFill = Hex("122238");
     private static readonly Color PanelRaised = Hex("172A40");
     private static readonly Color Border = Hex("30465F");
     private static readonly Color White = Hex("EAF2FB");
@@ -135,7 +135,7 @@ public static class Member4UiScreenPrefabBuilder
         DeviceCard(parent, "IPCameraCardButton", "IP CAMERA", "RECON SENSOR", "90 CR", 222, 569, Cyan, false);
         DeviceCard(parent, "SmartPlugCardButton", "SMART PLUG", "SMART DEVICE", "60 CR", 22, 685, Blue, false);
         DeviceCard(parent, "SmartSpeakerCardButton", "SMART SPEAKER", "SMART DEVICE", "80 CR", 222, 685, Blue, false);
-        Panel(parent, "BuildFooterPanel", 20, 811, 390, 74, Panel, true, Border);
+        Panel(parent, "BuildFooterPanel", 20, 811, 390, 74, PanelFill, true, Border);
         Text(parent, "SharedAnchorStatusText", "ANCHOR ONLINE  /  READY", 34, 823, 220, 19, 10, Green, true, TextAlignmentOptions.Left);
         Text(parent, "PlacedDeviceCountText", "DEVICES PLACED   0 / 4", 34, 847, 210, 18, 10, Muted, false, TextAlignmentOptions.Left);
         Button(parent, "PlaceDeviceButton", "PLACE DEVICE", 266, 826, 128, 44, Blue, Navy, 11);
@@ -147,14 +147,14 @@ public static class Member4UiScreenPrefabBuilder
         Text(parent, "HideInstructionText", "Pick an object for the defender devices to hide in.", 24, 523, 382, 32, 11, White, true, TextAlignmentOptions.Left);
         SpotCard(parent, "ClockSpotButton", "HIDDEN CLOCK", "LOW PROFILE  /  INTERIOR", "AI MATCH  92%", 22, 562, Amber);
         SpotCard(parent, "PlantSpotButton", "HIDDEN PLANT", "FOLIAGE  /  NEAR WINDOW", "AI MATCH  87%", 222, 562, Green);
-        Panel(parent, "SelectedSpotPanel", 22, 709, 386, 52, Panel, true, Border);
+        Panel(parent, "SelectedSpotPanel", 22, 709, 386, 52, PanelFill, true, Border);
         Text(parent, "SelectedSpotText", "SELECT A SPOT TO CONTINUE", 36, 724, 355, 22, 11, Muted, true, TextAlignmentOptions.Left);
         Button(parent, "ConfirmHidingSpotButton", "CONFIRM HIDING SPOT", 22, 784, 386, 52, Blue, Navy, 13);
     }
 
     private static void InspectorScreenContent(RectTransform parent)
     {
-        Panel(parent, "DeviceInspectorPanel", 16, 158, 398, 670, Panel, true, Border);
+        Panel(parent, "DeviceInspectorPanel", 16, 158, 398, 670, PanelFill, true, Border);
         Text(parent, "InspectorSectionLabel", "DEVICE INSPECTOR  /  GATE-04", 34, 180, 360, 22, 10, Cyan, true, TextAlignmentOptions.Left);
         Text(parent, "DeviceNameText", "PORT HOUSE GATE", 34, 211, 332, 31, 19, White, true, TextAlignmentOptions.Left);
         Button(parent, "CloseInspectorButton", "×", 370, 203, 30, 30, PanelRaised, White, 18);
@@ -176,7 +176,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void ReconScreenContent(RectTransform parent)
     {
-        Panel(parent, "ReconStatusPanel", 20, 158, 390, 68, Panel, true, Border);
+        Panel(parent, "ReconStatusPanel", 20, 158, 390, 68, PanelFill, true, Border);
         Dot(parent, "ReconStatusDot", 39, 182, 11, Cyan);
         Text(parent, "ScanStateText", "SCAN READY  /  GHOST MARKER IDLE", 58, 173, 332, 21, 11, White, true, TextAlignmentOptions.Left);
         Text(parent, "DroneStateText", "SCOUT DRONE  ·  STANDBY", 58, 197, 326, 18, 9, Muted, false, TextAlignmentOptions.Left);
@@ -194,7 +194,7 @@ public static class Member4UiScreenPrefabBuilder
         Text(parent, "RadarLegendText", "CYAN  GHOST REVEAL      RED  TARGET", 40, 611, 352, 18, 9, Muted, false, TextAlignmentOptions.Center);
 
         Text(parent, "RevealedTargetsText", "REVEALED TARGETS   1", 24, 671, 382, 20, 11, White, true, TextAlignmentOptions.Left);
-        Panel(parent, "ReconTargetRow", 22, 701, 386, 58, Panel, true, Border);
+        Panel(parent, "ReconTargetRow", 22, 701, 386, 58, PanelFill, true, Border);
         Text(parent, "RevealedTargetNameText", "PORT HOUSE  /  GATE-04", 38, 714, 250, 19, 10, White, true, TextAlignmentOptions.Left);
         Text(parent, "RevealedTargetRiskText", "REVIEW", 302, 714, 82, 19, 9, Amber, true, TextAlignmentOptions.Right);
         Text(parent, "ResultTimeRemainingText", "RESULT EXPIRES  00:30", 38, 737, 345, 15, 8, Muted, false, TextAlignmentOptions.Left);
@@ -203,7 +203,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void AttackScreenContent(RectTransform parent)
     {
-        Panel(parent, "SelectedTargetPanel", 20, 157, 390, 66, Panel, true, Border);
+        Panel(parent, "SelectedTargetPanel", 20, 157, 390, 66, PanelFill, true, Border);
         Text(parent, "SelectedTargetLabel", "SELECTED TARGET", 36, 168, 160, 16, 8, Muted, true, TextAlignmentOptions.Left);
         Text(parent, "SelectedTargetText", "PORT HOUSE  /  GATE-04", 36, 187, 355, 22, 11, White, true, TextAlignmentOptions.Left);
         AttackCard(parent, "WormCardButton", "WORM", "SERVICE EXPLOIT", "80 CR", "Requires a revealed vulnerable service", 237, Red, false);
@@ -216,13 +216,13 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void DefensesScreenContent(RectTransform parent)
     {
-        Panel(parent, "DeviceHealthPanel", 20, 158, 390, 92, Panel, true, Border);
+        Panel(parent, "DeviceHealthPanel", 20, 158, 390, 92, PanelFill, true, Border);
         Text(parent, "DeviceHealthTitleText", "PORT HOUSE  /  DEVICE HEALTH", 36, 171, 350, 20, 10, White, true, TextAlignmentOptions.Left);
         Text(parent, "DeviceHealthText", "HQ INTEGRITY   72%", 36, 198, 220, 19, 10, Green, true, TextAlignmentOptions.Left);
         Panel(parent, "DeviceHealthBarTrack", 36, 225, 358, 9, Hex("27384B"), true);
         Panel(parent, "DeviceHealthBar", 36, 225, 258, 9, Green, true);
 
-        Panel(parent, "FirewallStatePanel", 20, 267, 390, 100, Panel, true, Border);
+        Panel(parent, "FirewallStatePanel", 20, 267, 390, 100, PanelFill, true, Border);
         Dot(parent, "FirewallStateDot", 39, 291, 11, Blue);
         Text(parent, "FirewallTitleText", "FIREWALL  /  DEFENDER", 60, 281, 318, 22, 12, White, true, TextAlignmentOptions.Left);
         Text(parent, "FirewallStateText", "ACTIVE  ·  WORM PATH BLOCKED", 60, 310, 318, 19, 9, Green, true, TextAlignmentOptions.Left);
@@ -238,7 +238,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void ReportScreenContent(RectTransform parent)
     {
-        Panel(parent, "MatchSummaryPanel", 20, 158, 390, 108, Panel, true, Border);
+        Panel(parent, "MatchSummaryPanel", 20, 158, 390, 108, PanelFill, true, Border);
         Text(parent, "WinnerText", "MATCH REPORT  /  BLUE HELD HQ", 36, 174, 352, 23, 12, White, true, TextAlignmentOptions.Left);
         Text(parent, "ScoreText", "FINAL SCORE   3 : 1", 36, 207, 208, 21, 11, Blue, true, TextAlignmentOptions.Left);
         Text(parent, "DeviceCountText", "DEVICES  4 / 4", 256, 207, 132, 21, 10, Green, true, TextAlignmentOptions.Right);
@@ -300,7 +300,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void DeviceCard(RectTransform parent, string buttonName, string title, string subtitle, string cost, float x, float y, Color accent, bool selected)
     {
-        var fill = selected ? Hex("162B42") : Panel;
+        var fill = selected ? Hex("162B42") : PanelFill;
         Button(parent, buttonName, "", x, y, 186, 104, fill, White, 10, selected ? accent : Border);
         Dot(parent, buttonName + "Icon", x + 14, y + 17, 24, accent);
         Text(parent, buttonName + "InitialsText", title == "IP CAMERA" ? "IP" : title == "SMART SPEAKER" ? "AU" : title.Substring(0, 2), x + 15, y + 20, 22, 16, 8, Navy, true, TextAlignmentOptions.Center);
@@ -312,7 +312,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void SpotCard(RectTransform parent, string buttonName, string title, string description, string recognition, float x, float y, Color accent)
     {
-        Button(parent, buttonName, "", x, y, 186, 128, Panel, White, 10, Border);
+        Button(parent, buttonName, "", x, y, 186, 128, PanelFill, White, 10, Border);
         Dot(parent, buttonName + "ObjectIcon", x + 18, y + 21, 36, accent);
         Text(parent, buttonName + "IconText", title.Contains("CLOCK") ? "C" : "P", x + 19, y + 27, 34, 20, 14, Navy, true, TextAlignmentOptions.Center);
         Text(parent, buttonName + "TitleText", title, x + 65, y + 17, 108, 19, 9, White, true, TextAlignmentOptions.Left);
@@ -330,7 +330,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void AttackCard(RectTransform parent, string buttonName, string title, string type, string cost, string requirement, float y, Color accent, bool locked)
     {
-        var fill = locked ? Hex("141E2A") : Panel;
+        var fill = locked ? Hex("141E2A") : PanelFill;
         Button(parent, buttonName, "", 22, y, 386, 142, fill, White, 12, locked ? Hex("5A3F47") : Border);
         Panel(parent, buttonName + "Accent", 22, y, 5, 142, locked ? Muted : accent, false);
         Text(parent, buttonName + "TitleText", title, 42, y + 17, 238, 25, 15, locked ? Muted : White, true, TextAlignmentOptions.Left);
@@ -348,7 +348,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void DefenseCard(RectTransform parent, string buttonName, string title, string detail, string cost, float x, float y, Color accent)
     {
-        Button(parent, buttonName, "", x, y, 386, 112, Panel, White, 10, Border);
+        Button(parent, buttonName, "", x, y, 386, 112, PanelFill, White, 10, Border);
         Text(parent, buttonName + "TitleText", title, x + 18, y + 15, 244, 23, 12, White, true, TextAlignmentOptions.Left);
         Text(parent, buttonName + "DetailText", detail, x + 18, y + 47, 244, 20, 9, Muted, false, TextAlignmentOptions.Left);
         Pill(parent, buttonName + "CostChip", cost, x + 278, y + 39, 92, 31, accent, Navy);
@@ -357,7 +357,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void TimelineRow(RectTransform parent, string name, string time, string title, string status, float y, Color accent, string buttonName)
     {
-        Panel(parent, name + "TimelineCard", 22, y, 386, 84, Panel, true, Border);
+        Panel(parent, name + "TimelineCard", 22, y, 386, 84, PanelFill, true, Border);
         Dot(parent, name + "TimelineDot", 37, y + 17, 12, accent);
         Panel(parent, name + "TimelineRail", 42, y + 28, 2, 55, WithAlpha(accent, 0.35f), false);
         Text(parent, name + "TimeText", time, 60, y + 10, 78, 18, 9, accent, true, TextAlignmentOptions.Left);
@@ -376,7 +376,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void ResultStats(RectTransform parent, string prefix, Color valueColor)
     {
-        Panel(parent, prefix + "ResultStatsPanel", 40, 566, 350, 100, Panel, true, Border);
+        Panel(parent, prefix + "ResultStatsPanel", 40, 566, 350, 100, PanelFill, true, Border);
         ResultStat(parent, prefix + "HqHealth", "HQ HEALTH", "100%", 54, valueColor);
         ResultStat(parent, prefix + "Devices", prefix == "Victory" ? "DEVICES SAFE" : "DEVICES LOST", prefix == "Victory" ? "4 / 4" : "1 / 4", 163, prefix == "Victory" ? Blue : Red);
         ResultStat(parent, prefix + "Credits", "CREDITS", "450", 273, Amber);
