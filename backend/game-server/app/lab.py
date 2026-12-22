@@ -53,18 +53,60 @@ def start_lab():
         print("lab: LAB_URL or LAB_INTERNAL_KEY not set, playing without the real lab")
 
 
-def tell_lab(action, data, effects):
+def device_snapshot(state, device_id):
+    for dev in state["devices"]:
+        if dev["id"] == device_id:
+            protections = dict(dev["protections"])
+            closed = [port["port"] for port in dev["ports"] if port["state"] != "open"]
+            if protections.get("telnet_off"):
+                closed = [port for port in closed if port != 23]
+            return protections, closed
+    return None
+
+
+async def restore_device(device_id, protections, closed_ports):
+    async with lab_lock:
+        if not await post_to_lab(f"/devices/{device_id}/rebuild", {"protections": protections}):
+            return
+        for port in closed_ports:
+            await post_to_lab(f"/devices/{device_id}/apply", {"fix": "close_port", "port": port})
+
+
+def restore_later(state, device_id):
+    snapshot = device_snapshot(state, device_id)
+    if snapshot is not None:
+        in_background(restore_device(device_id, *snapshot))
+
+
+def tell_lab(state, action, data, effects):
     if not lab_enabled():
         return
     if any(effect["effect"] == "match_started" for effect in effects):
         in_background(fresh_lab())
         return
     fix = None
-    if action == "buy_protection" and data.protection in ("telnet_off", "password_changed"):
+    if action == "buy_protection":
         fix = {"fix": data.protection}
-    elif action == "apply_defence" and data.defence == "change_guards":
-        fix = {"fix": "password_changed"}
-    elif action == "apply_defence" and data.defence == "lock_gate":
-        fix = {"fix": "close_port", "port": data.port}
+    elif action == "apply_defence":
+        if data.defence == "change_guards":
+            fix = {"fix": "password_changed"}
+        elif data.defence == "rebuild_walls":
+            fix = {"fix": "firmware_updated"}
+        elif data.defence == "stream_password":
+            fix = {"fix": "stream_auth"}
+        elif data.defence == "lock_gate":
+            fix = {"fix": "close_port", "port": data.port}
+        elif data.defence == "rebuild":
+            restore_later(state, data.device_id)
+        elif data.defence == "quarantine":
+            in_background(call_lab(f"/devices/{data.device_id}/quarantine"))
     if fix is not None:
         in_background(call_lab(f"/devices/{data.device_id}/apply", fix))
+
+
+def tell_lab_clock(state, effects):
+    if not lab_enabled():
+        return
+    for effect in effects:
+        if effect["effect"] == "device_online":
+            restore_later(state, effect["device_id"])
