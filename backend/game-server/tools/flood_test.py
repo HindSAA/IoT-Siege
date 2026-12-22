@@ -1,12 +1,24 @@
 import asyncio
 import json
 import os
+import ssl
 
 import websockets
 
+URL = os.environ.get("GAME_URL", "ws://127.0.0.1:18080/ws")
+CERT = "/srv/certs/server.crt"
+
+
+def tls_context():
+    if not URL.startswith("wss://"):
+        return None
+    context = ssl.create_default_context(cafile=CERT)
+    context.check_hostname = False
+    return context
+
 
 async def main():
-    async with websockets.connect("ws://127.0.0.1:18080/ws") as ws:
+    async with websockets.connect(URL, ssl=tls_context()) as ws:
         await ws.send(json.dumps({"type": "hello", "token": os.environ["RED_TOKEN"]}))
         for number in range(30):
             await ws.send(json.dumps({"type": "action", "request_id": f"flood-{number}", "action": "request_state", "data": {}}))

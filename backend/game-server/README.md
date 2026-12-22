@@ -29,6 +29,32 @@ Built with FastAPI, Uvicorn and Pydantic v2, running in Docker.
 
 Code changes in `app/` reload automatically in development.
 
+## Encrypted connection (wss, optional)
+
+By default the phones use plain `ws://`. With TLS switched on, everything between the phones and the server is encrypted (`wss://`), so nobody on the Wi-Fi can read the codes or the game.
+
+1. Create the certificate once, in `backend/game-server`:
+   ```
+   mkdir -p certs
+   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout certs/server.key -out certs/server.crt -days 365 -subj "/CN=iot-siege-game-server"
+   chmod 600 certs/server.key
+   ```
+2. Read its fingerprint (public, safe to share):
+   ```
+   openssl x509 -in certs/server.crt -noout -fingerprint -sha256
+   ```
+3. In Unity, paste it in **Network Client > Pinned Certificate Sha 256**.
+4. Start the server with TLS:
+   ```
+   docker compose -f compose.dev.yml -f compose.tls.yml up
+   ```
+   Check it: `curl -k https://localhost:18080/health`.
+5. Phones connect to `wss://<laptop IP>:18080/ws`.
+
+To go back to plain `ws://`, start without `-f compose.tls.yml`.
+
+The certificate is self-signed, so the app does not trust it through a certificate authority. Instead it **pins** it: it accepts only a server whose certificate has exactly this fingerprint, and it refuses `wss://` when no fingerprint is set, instead of accepting any certificate. The private key never leaves the laptop: `certs/` is ignored by Git and by Docker builds. A new certificate means a new fingerprint in the app.
+
 ## Settings
 
 | Variable | Where | Default in code | Dev value | Meaning |
@@ -109,6 +135,7 @@ The game never waits for the lab: phones get their answer at once, and lab jobs 
 - **Hello window**: a connection that does not identify itself in time is closed.
 - **Message limits**: 64 KB maximum per message, text only (binary frames refused), at most 8 open connections.
 - **Strict validation**: every action is checked by Pydantic in strict mode with unknown fields refused, then against role, phase and game rules.
+- **Encryption (optional)**: TLS with a pinned self-signed certificate (see "Encrypted connection"). Without it, codes and game traffic travel in plain text on the Wi-Fi.
 - **Rate limiting**: each phone may send 10 messages per second on average, with bursts of 20. Extra messages are dropped before they are read or logged, with one warning per second at most, so a flood cannot make the server work harder or fill the logs. A phone that keeps flooding is disconnected.
 - **Replay protection**: a `request_id` can only be used once per connection.
 - **Red's filtered view**: Red never sees Blue's protections, hidden devices (only ghosts with random ids), or firewall rules, attacks and fixes on devices it has not found.
@@ -126,4 +153,4 @@ docker exec -it -e RED_TOKEN="$(docker exec game-server-dev python /srv/tools/co
 ```
 The client logs in with the current match code and lets you type actions as JSON lines.
 
-`tools/flood_test.py` checks the rate limit the same way (with `-e RED_TOKEN=...`).
+`tools/flood_test.py` checks the rate limit the same way (with `-e RED_TOKEN=...`). With TLS on, add `-e GAME_URL=wss://127.0.0.1:18080/ws`; the tool then trusts only `certs/server.crt`.
