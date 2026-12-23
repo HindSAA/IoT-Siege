@@ -32,7 +32,7 @@ DeviceId = Literal["router", "camera", "plug", "speaker"]
 
 DEVICES = {
     "router": {"name": "HQ", "container": "hq-router", "ip": f"{PREFIX}.1", "ports": {23, 53, 80}},
-    "camera": {"name": "Watchtower", "container": "watchtower-camera", "ip": f"{PREFIX}.12", "ports": {23, 80}},
+    "camera": {"name": "Watchtower", "container": "watchtower-camera", "ip": f"{PREFIX}.12", "ports": {23, 80, 554}},
     "plug": {"name": "Power station", "container": "powerstation-plug", "ip": f"{PREFIX}.13", "ports": {23, 80}},
     "speaker": {"name": "Radio tower", "container": "radiotower-speaker", "ip": f"{PREFIX}.14", "ports": {22, 80}},
 }
@@ -137,6 +137,7 @@ def build_env(did, prot, closed):
         "HTTP_ON": on(80),
         "SSH_ON": on(22),
         "DNS_ON": on(53),
+        "RTSP_ON": on(554),
         "RTSP_AUTH": "1" if prot["stream_auth"] else "0",
     }
 
