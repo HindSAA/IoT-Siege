@@ -15,9 +15,22 @@ public class DevicePlacer : MonoBehaviour
     const TrackableType Types =
         TrackableType.PlaneWithinPolygon | TrackableType.PlaneEstimated | TrackableType.FeaturePoint;
 
+    void Awake()
+    {
+        if (raycastManager == null) raycastManager = FindFirstObjectByType<ARRaycastManager>();
+        if (placement == null) placement = FindFirstObjectByType<PlacementManager>();
+    }
+
+    public void SelectDevice(string id)
+    {
+        if (id != "router" && id != "camera" && id != "plug" && id != "speaker")
+            throw new System.ArgumentException("Unknown IoT Siege device id: " + id, nameof(id));
+        currentDeviceId = id;
+    }
+
     void Update()
     {
-        if (!TryGetTap(out var screenPos)) return;
+        if (!TryGetTap(out var screenPos) || raycastManager == null || placement == null || Camera.main == null) return;
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
 

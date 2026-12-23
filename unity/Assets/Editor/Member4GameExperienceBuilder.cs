@@ -36,20 +36,20 @@ public static class Member4GameExperienceBuilder
     private static readonly ShowcaseModel[] Models =
     {
         new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Port_House_Fortress.glb", name = "PORT HOUSE", position = new Vector3(0, 0, 6.2f), size = 7.0f, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Router_Device.glb", name = "ROUTER", position = new Vector3(-8.4f, 0, -1.2f), size = 3.0f, yaw = -10, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/IP_Camera.glb", name = "IP CAMERA", position = new Vector3(-4.1f, 0, -1.4f), size = 2.7f, yaw = 168, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Plug.glb", name = "SMART PLUG", position = new Vector3(1.1f, 0, -1.2f), size = 2.4f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Speaker.glb", name = "SMART SPEAKER", position = new Vector3(6.4f, 0, -1.2f), size = 2.7f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Scout_Drone.glb", name = "SCOUT DRONE", position = new Vector3(-7.0f, 4.1f, 5.6f), size = 3.1f, yaw = -25, team = new Color(0.13f, 0.72f, 1f), elevated = true },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Drone_Swarm.glb", name = "DRONE SWARM", position = new Vector3(7.0f, 4.4f, 5.5f), size = 3.5f, yaw = 18, team = new Color(1f, 0.23f, 0.34f), elevated = true },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Sapper_Bot.glb", name = "SAPPER BOT", position = new Vector3(5.7f, 0, 9.5f), size = 2.7f, yaw = -18, team = new Color(1f, 0.23f, 0.34f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Shield_Dome.glb", name = "SHIELD DOME", position = new Vector3(-4.7f, 0.1f, 6.0f), size = 5.2f, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Firewall_Wall.glb", name = "FIREWALL", position = new Vector3(-9.0f, 0, 7.2f), size = 4.4f, yaw = 12, team = new Color(0.13f, 0.72f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Ghost_Reveal.glb", name = "GHOST REVEAL", position = new Vector3(-10.3f, 0, 2.4f), size = 2.3f, team = new Color(0.16f, 0.9f, 1f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Clock.glb", name = "HIDDEN CLOCK", position = new Vector3(-8.2f, 0, -6.2f), size = 2.2f, yaw = -12, team = new Color(0.97f, 0.65f, 0.27f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Plant.glb", name = "HIDDEN PLANT", position = new Vector3(-2.9f, 0, -5.4f), size = 2.5f, team = new Color(0.97f, 0.65f, 0.27f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Book.glb", name = "HIDDEN BOOK", position = new Vector3(2.5f, 0, -5.4f), size = 2.2f, yaw = 9, team = new Color(0.97f, 0.65f, 0.27f) },
-        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Captured_Flag_VFX.glb", name = "CAPTURED FLAG", position = new Vector3(8.1f, 0, -5.7f), size = 2.9f, team = new Color(1f, 0.23f, 0.34f) }
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Router_Device.glb", name = "ROUTER", position = new Vector3(-8.4f, 0, -1.2f), size = 2.3f, yaw = -10, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/IP_Camera.glb", name = "IP CAMERA", position = new Vector3(-4.1f, 0, -1.4f), size = 2.1f, yaw = 168, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Plug.glb", name = "SMART PLUG", position = new Vector3(1.1f, 0, -1.2f), size = 1.9f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Smart_Speaker.glb", name = "SMART SPEAKER", position = new Vector3(6.4f, 0, -1.2f), size = 2.1f, yaw = 8, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Scout_Drone.glb", name = "SCOUT DRONE", position = new Vector3(-7.0f, 4.1f, 5.6f), size = 2.5f, yaw = -25, team = new Color(0.13f, 0.72f, 1f), elevated = true },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Drone_Swarm.glb", name = "DRONE SWARM", position = new Vector3(7.0f, 4.4f, 5.5f), size = 2.8f, yaw = 18, team = new Color(1f, 0.23f, 0.34f), elevated = true },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Sapper_Bot.glb", name = "SAPPER BOT", position = new Vector3(5.7f, 0, 9.5f), size = 2.2f, yaw = -18, team = new Color(1f, 0.23f, 0.34f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Shield_Dome.glb", name = "SHIELD DOME", position = new Vector3(-4.7f, 0.1f, 6.0f), size = 4.2f, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Firewall_Wall.glb", name = "FIREWALL", position = new Vector3(-9.0f, 0, 7.2f), size = 3.6f, yaw = 12, team = new Color(0.13f, 0.72f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Ghost_Reveal.glb", name = "GHOST REVEAL", position = new Vector3(-10.3f, 0, 2.4f), size = 1.9f, team = new Color(0.16f, 0.9f, 1f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Clock.glb", name = "HIDDEN CLOCK", position = new Vector3(-8.2f, 0, -6.2f), size = 1.8f, yaw = -12, team = new Color(0.97f, 0.65f, 0.27f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Plant.glb", name = "HIDDEN PLANT", position = new Vector3(-2.9f, 0, -5.4f), size = 2.0f, team = new Color(0.97f, 0.65f, 0.27f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Hidden_Book.glb", name = "HIDDEN BOOK", position = new Vector3(2.5f, 0, -5.4f), size = 1.8f, yaw = 9, team = new Color(0.97f, 0.65f, 0.27f) },
+        new ShowcaseModel { path = "Assets/Models/Member4_Realistic/Captured_Flag_VFX.glb", name = "CAPTURED FLAG", position = new Vector3(8.1f, 0, -5.7f), size = 2.3f, team = new Color(1f, 0.23f, 0.34f) }
     };
 
     [MenuItem("IoT Siege/Build Member 4 Game Experience")]

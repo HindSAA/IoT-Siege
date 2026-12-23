@@ -1219,7 +1219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043137256, g: 0.09019608, b: 0.14901961, a: 1}
+  m_Color: {r: 0.043137256, g: 0.09019608, b: 0.14901961, a: 0.05}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1446,7 +1446,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1499,10 +1499,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
-    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 1}
-    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 1}
-    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
+    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 0.6656}
+    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 0.71500003}
+    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
     m_DisabledColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.48}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1731,7 +1731,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3279,7 +3279,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043137256, g: 0.09803922, b: 0.16078432, a: 1}
+  m_Color: {r: 0.043137256, g: 0.09803922, b: 0.16078432, a: 0.76}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3854,7 +3854,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 1}
+  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 0.75}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4386,7 +4386,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4439,10 +4439,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
-    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 1}
-    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 1}
-    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
+    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 0.6656}
+    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 0.71500003}
+    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
     m_DisabledColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.48}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -4522,7 +4522,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4575,10 +4575,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
-    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 1}
-    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 1}
-    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+    m_NormalColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
+    m_HighlightedColor: {r: 0.1722353, g: 0.23121569, b: 0.31137255, a: 0.6656}
+    m_PressedColor: {r: 0.06176471, g: 0.11960785, b: 0.19803922, a: 0.71500003}
+    m_SelectedColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
     m_DisabledColor: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.48}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -5892,7 +5892,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.03529412, g: 0.078431375, b: 0.13333334, a: 1}
+  m_Color: {r: 0.02745098, g: 0.06666667, b: 0.11372549, a: 0.06}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7904,6 +7904,7 @@ GameObject:
   - component: {fileID: 8210994469688482103}
   - component: {fileID: 6487537490633209795}
   - component: {fileID: 5179096984624190377}
+  - component: {fileID: 4394257755753537504}
   m_Layer: 0
   m_Name: 02_HideScreen
   m_TagString: Untagged
@@ -7994,6 +7995,18 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &4394257755753537504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029291283057211940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &8071282116149092616
 GameObject:
   m_ObjectHideFlags: 0
@@ -8793,7 +8806,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 1}
+  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 0.75}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

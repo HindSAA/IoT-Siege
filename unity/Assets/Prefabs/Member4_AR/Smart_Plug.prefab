@@ -13,6 +13,18 @@ PrefabInstance:
       value: Smart_Plug
       objectReference: {fileID: 0}
     - target: {fileID: 5033614796817313672, guid: 9c798faf372bf4d49bd3480ffc2b5a41, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 5033614796817313672, guid: 9c798faf372bf4d49bd3480ffc2b5a41, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 5033614796817313672, guid: 9c798faf372bf4d49bd3480ffc2b5a41, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 5033614796817313672, guid: 9c798faf372bf4d49bd3480ffc2b5a41, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}

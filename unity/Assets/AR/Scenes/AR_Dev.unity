@@ -261,6 +261,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   root: {fileID: 330747494}
   devicePrefab: {fileID: 1670000335628320189, guid: 8628c070acb876a40b7eda93437ddfe2, type: 3}
+  devicePrefabs:
+  - deviceId: router
+    prefab: {fileID: 8832525782238663451, guid: 1716a3020e461124f84ab1388063b6a6, type: 3}
+  - deviceId: camera
+    prefab: {fileID: 572176603724455463, guid: e6e05246a0731c14d8877df56c03a13c, type: 3}
+  - deviceId: plug
+    prefab: {fileID: 4871291741389166091, guid: fca2bf134517bb64494cc5f1ca49e56f, type: 3}
+  - deviceId: speaker
+    prefab: {fileID: 8445277571804218344, guid: 75b21af2f95ff834baeac671079ab635, type: 3}
+  gameServer: {fileID: 0}
 --- !u!4 &52350651
 Transform:
   m_ObjectHideFlags: 0

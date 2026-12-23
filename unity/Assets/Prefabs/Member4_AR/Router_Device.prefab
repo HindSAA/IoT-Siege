@@ -13,6 +13,18 @@ PrefabInstance:
       value: Router_Device
       objectReference: {fileID: 0}
     - target: {fileID: 7178948358681713862, guid: 2dabbc2de51c71e4293260ff0a33a2c9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 7178948358681713862, guid: 2dabbc2de51c71e4293260ff0a33a2c9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 7178948358681713862, guid: 2dabbc2de51c71e4293260ff0a33a2c9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.78
+      objectReference: {fileID: 0}
+    - target: {fileID: 7178948358681713862, guid: 2dabbc2de51c71e4293260ff0a33a2c9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
