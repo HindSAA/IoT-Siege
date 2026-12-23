@@ -6069,7 +6069,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   raycastManager: {fileID: 1499078768}
   placement: {fileID: 52350650}
-  currentDeviceId: camera
+  currentDeviceId: router
   fallbackDistance: 2.5
 --- !u!1 &1520419809
 GameObject:
