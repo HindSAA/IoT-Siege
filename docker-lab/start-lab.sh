@@ -11,6 +11,12 @@ if [ ! -f .env ]; then
   echo "[lab] .env created with a fresh internal key (not shown)."
 fi
 
+LAB_NET=$(grep '^LAB_NET=' .env | cut -d= -f2); LAB_NET=${LAB_NET:-172.28.56}
+if ! docker network inspect iot_lab >/dev/null 2>&1; then
+  echo "[lab] creating the isolated network iot_lab..."
+  docker network create --internal --subnet "${LAB_NET}.0/24" --gateway "${LAB_NET}.254" iot_lab >/dev/null
+fi
+
 echo "[lab] building the 4 device images..."
 docker compose build
 
