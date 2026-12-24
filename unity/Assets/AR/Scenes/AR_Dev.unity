@@ -277,6 +277,7 @@ MonoBehaviour:
   - deviceId: speaker
     prefab: {fileID: 4033918054493575573, guid: 2f6bbe04f5ee95048bf72293a88bd8bc, type: 3}
   loadLocalCache: 0
+  deviceScale: 0.5
 --- !u!4 &52350651
 Transform:
   m_ObjectHideFlags: 0
@@ -333,6 +334,10 @@ MonoBehaviour:
   placement: {fileID: 52350650}
   root: {fileID: 330747494}
   ghostPrefab: {fileID: 7480886875523892987, guid: e3b5fcbdc65dc5648849baf69f4947ab, type: 3}
+  hiddenClockPrefab: {fileID: 8069274023324240060, guid: 5cb98081ae5c3de42b852290e3fb6ef6, type: 3}
+  hiddenPlantPrefab: {fileID: 8753516666364485723, guid: 4b3759788a9998946a46d4ca96a7dba5, type: 3}
+  hiddenBookPrefab: {fileID: 9007843324715010396, guid: ba4597581d9822c4f9883d8ce65ce131, type: 3}
+  camouflageScale: 0.6
 --- !u!114 &52350655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349,6 +354,7 @@ MonoBehaviour:
   capturedPrefab: {fileID: 5598121217052029970, guid: 83fc772e5fff16245836b7e1c04e6daf, type: 3}
   shieldPrefab: {fileID: 5511904892533325790, guid: d9a9a568630f2b74bb31a68bcca3a773, type: 3}
   shieldSeconds: 4
+  flagHeight: 0.12
 --- !u!114 &52350656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1644,6 +1650,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1499078774}
+    - targetCorrespondingSourceObject: {fileID: 2512387470528047719, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1499078775}
   m_SourcePrefab: {fileID: 100100000, guid: 48cb3fb68c91eb94999fd99957eb0cae, type: 3}
 --- !u!114 &331264286 stripped
 MonoBehaviour:
@@ -7440,6 +7449,20 @@ MonoBehaviour:
   raycastManager: {fileID: 1499078768}
   placement: {fileID: 52350650}
   fallbackDistance: 1.5
+--- !u!114 &1499078775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1499078767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d32c6a82270890a4ca56b2e15bc10809, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  planeManager: {fileID: 151853166}
+  showWhileBlueBuilds: 1
 --- !u!1 &1513469992
 GameObject:
   m_ObjectHideFlags: 0
@@ -8469,7 +8492,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -50.856323, y: -788.5791}
-  m_SizeDelta: {x: 200, y: 70}
+  m_SizeDelta: {x: 140, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1774935289
 MonoBehaviour:

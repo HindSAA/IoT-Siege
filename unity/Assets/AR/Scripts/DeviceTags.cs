@@ -50,7 +50,7 @@ public class DeviceTags : MonoBehaviour
             Vector3 sp = cam.WorldToScreenPoint(t.position + Vector3.up * heightAboveDevice);
             if (sp.z <= 0f) continue;
 
-            float w = 230f, h = 72f;
+            float w = 170f, h = 56f;
             var box = new Rect(sp.x - w / 2f, Screen.height - sp.y - h, w, h);
             bool captured = GameActions.IsCaptured(dev);
 

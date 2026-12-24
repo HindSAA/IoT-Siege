@@ -6,12 +6,19 @@ using UnityEngine.InputSystem;
 public class StateRenderer : MonoBehaviour
 {
     [SerializeField] PlacementManager placement;
-    [SerializeField] Transform root;          // MarkerRoot
-    [SerializeField] GameObject ghostPrefab;  // optional: a sphere is used if empty
+    [SerializeField] Transform root;           // MarkerRoot
+    [SerializeField] GameObject ghostPrefab;
+    [SerializeField] GameObject hiddenClockPrefab;
+    [SerializeField] GameObject hiddenPlantPrefab;
+    [SerializeField] GameObject hiddenBookPrefab;
+    [SerializeField, Range(0.2f, 2f)] float camouflageScale = 0.6f;
 
     readonly Dictionary<string, GameObject> ghosts = new();
     readonly Dictionary<string, Collider> ghostColliders = new();
+    readonly Dictionary<string, GameObject> camo = new();
+    readonly Dictionary<string, string> camoSpot = new();
     NetworkClient net;
+    int lastD = -1, lastP = -1, lastG = -1;
 
     void Start()
     {
@@ -28,6 +35,16 @@ public class StateRenderer : MonoBehaviour
     {
         ApplyDevices();
         ApplyGhosts();
+
+        int d = 0, p = 0, g = 0;
+        foreach (var dev in GameActions.Devices) { d++; if (GameActions.IsPlaced(dev)) p++; }
+        foreach (var gh in GameActions.Ghosts) g++;
+        if (d != lastD || p != lastP || g != lastG)
+        {
+            lastD = d; lastP = p; lastG = g;
+            Debug.Log("[State] role=" + GameActions.Role + " phase=" + GameActions.Phase +
+                      " devices=" + d + " placed=" + p + " ghosts=" + g);
+        }
     }
 
     static Vector3 ReadPosition(JToken p)
@@ -36,6 +53,49 @@ public class StateRenderer : MonoBehaviour
             p.Value<float?>("x") ?? 0f,
             p.Value<float?>("y") ?? 0f,
             p.Value<float?>("z") ?? 0f);
+    }
+
+    GameObject PrefabForSpot(string spot)
+    {
+        switch (spot)
+        {
+            case "clock": return hiddenClockPrefab;
+            case "potted plant": return hiddenPlantPrefab;
+            case "book": return hiddenBookPrefab;
+            default: return null;
+        }
+    }
+
+    void RemoveCamo(string id)
+    {
+        if (camo.TryGetValue(id, out var go) && go != null) Destroy(go);
+        camo.Remove(id);
+        camoSpot.Remove(id);
+    }
+
+    // Blue sees a camouflage object (clock, plant, book) instead of a hidden device
+    void ApplyCamouflage(string id, JObject dev)
+    {
+        string spot = GameActions.HiddenIn(dev);
+        bool revealed = dev.Value<bool?>("revealed") ?? false;
+        bool hide = GameActions.IsBlue && spot != null && !revealed;
+
+        var deviceT = placement.GetDevice(id);
+        if (deviceT != null) deviceT.gameObject.SetActive(!hide);
+
+        var prefab = hide ? PrefabForSpot(spot) : null;
+        if (prefab == null || deviceT == null) { RemoveCamo(id); return; }
+
+        if (camo.ContainsKey(id) && camoSpot[id] != spot) RemoveCamo(id);
+        if (!camo.TryGetValue(id, out var go) || go == null)
+        {
+            go = Instantiate(prefab, root);
+            camo[id] = go;
+            camoSpot[id] = spot;
+        }
+        go.transform.localPosition = deviceT.localPosition;
+        go.transform.localRotation = deviceT.localRotation;
+        go.transform.localScale = Vector3.one * camouflageScale;
     }
 
     void ApplyDevices()
@@ -48,8 +108,13 @@ public class StateRenderer : MonoBehaviour
             var p = dev["position"];
             placement.ApplyRemote(id, ReadPosition(p), p.Value<float?>("rot_y") ?? 0f);
             keep.Add(id);
+            ApplyCamouflage(id, dev);
         }
         placement.RemoveExcept(keep);
+
+        var stale = new List<string>();
+        foreach (var kv in camo) if (!keep.Contains(kv.Key)) stale.Add(kv.Key);
+        foreach (var id in stale) RemoveCamo(id);
     }
 
     void ApplyGhosts()
@@ -96,7 +161,7 @@ public class StateRenderer : MonoBehaviour
 
     void Update()
     {
-        float baseScale = ghostPrefab == null ? 0.2f : 1f;
+        float baseScale = ghostPrefab == null ? 0.2f : 0.5f;
         float pulse = baseScale * (1f + 0.08f * Mathf.Sin(Time.time * 3f));
         foreach (var go in ghosts.Values)
             if (go != null) go.transform.localScale = Vector3.one * pulse;
@@ -104,9 +169,8 @@ public class StateRenderer : MonoBehaviour
         if (ghosts.Count == 0 || GameActions.Role != "red") return;
         if (!TryGetTap(out var pos)) return;
         if (float.IsInfinity(pos.x) || float.IsInfinity(pos.y)) return;
-        if (UnityEngine.EventSystems.EventSystem.current != null &&
-            UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
-        if (ConnectForm.IsBlocked(pos)) return;
+        var es = UnityEngine.EventSystems.EventSystem.current;
+        if (es != null && es.IsPointerOverGameObject()) return;
         if (GamePanel.IsPointerOverPanel(pos)) return;
 
         var ray = Camera.main.ScreenPointToRay(pos);
@@ -114,7 +178,7 @@ public class StateRenderer : MonoBehaviour
             foreach (var kv in ghostColliders)
                 if (kv.Value == hit.collider)
                 {
-                    GameActions.TapReveal(kv.Key);   // costs Red energy (see rules in the state)
+                    GameActions.TapReveal(kv.Key);   // costs Red energy
                     return;
                 }
     }

@@ -22,7 +22,7 @@ public class PlacementManager : MonoBehaviour
     [SerializeField] GameObject devicePrefab;             // fallback prefab
     [SerializeField] DevicePrefabEntry[] devicePrefabs;   // one prefab per device id
     [SerializeField] bool loadLocalCache = false;         // offline fallback only; the server state is the truth
-
+    [SerializeField, Range(0.2f, 2f)] float deviceScale = 0.5f;   // overall size of all devices
     // id, local position (relative to root), local rot_y
     public event System.Action<string, Vector3, float> DevicePlaced;
 
@@ -57,6 +57,7 @@ public class PlacementManager : MonoBehaviour
         {
             go.transform.localPosition = local;
             go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            go.transform.localScale = Vector3.one * deviceScale;
         }
         else Spawn(id, local, rotY);
     }
