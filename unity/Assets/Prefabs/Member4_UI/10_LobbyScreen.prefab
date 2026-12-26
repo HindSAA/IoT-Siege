@@ -284,7 +284,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 1}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.21960784, a: 0.62}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3503,7 +3503,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043137256, g: 0.09803922, b: 0.16078432, a: 1}
+  m_Color: {r: 0.043137256, g: 0.09803922, b: 0.16078432, a: 0.76}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4227,7 +4227,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.043137256, g: 0.09019608, b: 0.14901961, a: 1}
+  m_Color: {r: 0.043137256, g: 0.09019608, b: 0.14901961, a: 0.05}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4361,7 +4361,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.03529412, g: 0.078431375, b: 0.13333334, a: 1}
+  m_Color: {r: 0.02745098, g: 0.06666667, b: 0.11372549, a: 0.06}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4437,7 +4437,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 1}
+  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 0.75}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -4528,7 +4528,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 1}
+  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 0.75}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -5573,7 +5573,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 1}
+  m_Color: {r: 0.09019608, g: 0.16470589, b: 0.2509804, a: 0.75}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -6938,6 +6938,8 @@ GameObject:
   - component: {fileID: 8612662787181902179}
   - component: {fileID: 6491695510666797276}
   - component: {fileID: 7066367900963560938}
+  - component: {fileID: 8514596260694947718}
+  - component: {fileID: 9045695646165525321}
   m_Layer: 0
   m_Name: 10_LobbyScreen
   m_TagString: Untagged
@@ -7028,6 +7030,39 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &8514596260694947718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8525771843979083401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &9045695646165525321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8525771843979083401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34a03aa328c8638488e964b10a4e09a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  serverAddressInput: {fileID: 0}
+  matchCodeInput: {fileID: 0}
+  connectButton: {fileID: 0}
+  connectButtonLabel: {fileID: 0}
+  connectStatusText: {fileID: 0}
+  lobbyStatusText: {fileID: 0}
+  opponentStatusText: {fileID: 0}
+  readyButton: {fileID: 0}
+  readyButtonLabel: {fileID: 0}
 --- !u!1 &8573422085295859205
 GameObject:
   m_ObjectHideFlags: 0
