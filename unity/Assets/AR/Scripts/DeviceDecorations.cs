@@ -7,9 +7,15 @@ public class DeviceDecorations : MonoBehaviour
     [SerializeField] GameObject fortressPrefab;
     [SerializeField] GameObject capturedFlagPrefab;
     [SerializeField] GameObject shieldDomePrefab;
-    [SerializeField] float fortressScale = 0.06f, fortressHeight = 0.25f;
-    [SerializeField] float flagScale = 0.1f, flagHeight = 0.2f;
-    [SerializeField] float shieldScale = 0.12f;
+
+    [Header("Largest dimension, metres")]
+    [SerializeField] float fortressSize = 0.28f;
+    [SerializeField] float flagSize = 0.16f;
+    [SerializeField] float shieldSize = 0.30f;
+
+    [Header("Height above the device base, metres")]
+    [SerializeField] float fortressHeight = 0.16f;
+    [SerializeField] float flagHeight = 0.10f;
 
     readonly Dictionary<string, GameObject> items = new();
     float next;
@@ -27,9 +33,9 @@ public class DeviceDecorations : MonoBehaviour
                 string id = (string)dev["id"];
                 var t = placement.GetDevice(id);
                 if (t == null || !t.gameObject.activeSelf) continue;
-                Sync(keep, id + ":fortress", t, fortressPrefab, fortressScale, fortressHeight, true);
-                Sync(keep, id + ":flag", t, capturedFlagPrefab, flagScale, flagHeight, GameActions.IsCaptured(dev));
-                Sync(keep, id + ":shield", t, shieldDomePrefab, shieldScale, 0f, (string)dev["status"] == "quarantined");
+                Sync(keep, id + ":fortress", t, fortressPrefab, fortressSize, fortressHeight, true);
+                Sync(keep, id + ":flag", t, capturedFlagPrefab, flagSize, flagHeight, GameActions.IsCaptured(dev));
+                Sync(keep, id + ":shield", t, shieldDomePrefab, shieldSize, 0f, (string)dev["status"] == "quarantined");
             }
         }
 
@@ -43,7 +49,7 @@ public class DeviceDecorations : MonoBehaviour
     }
 
     void Sync(HashSet<string> keep, string key, Transform parent, GameObject prefab,
-              float scale, float height, bool wanted)
+              float size, float height, bool wanted)
     {
         if (!wanted || prefab == null) return;
         keep.Add(key);
@@ -51,10 +57,12 @@ public class DeviceDecorations : MonoBehaviour
         {
             if (go != null) Destroy(go);
             go = Instantiate(prefab, parent);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            if (!FitSize.ToLargestDimension(go, size))
+                Debug.LogWarning("[Decor] " + prefab.name + " has no mesh: run IoT Siege > Check AR prefabs");
             items[key] = go;
         }
-        go.transform.localPosition = Vector3.up * height;
-        go.transform.localRotation = Quaternion.identity;
-        go.transform.localScale = Vector3.one * scale;
+        go.transform.position = parent.position + Vector3.up * height;
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -9,13 +10,17 @@ public class ArInteraction : MonoBehaviour
 {
     [SerializeField] ARRaycastManager raycastManager;
     [SerializeField] PlacementManager placement;
-    [SerializeField] ImageMarkerOrigin marker;          // optional: no placing before the marker is found
-    [SerializeField] float yawOffset = 180f;            // 180: the device faces the player who placed it
-    [SerializeField] bool requireMarker = true;         // untick to test without the printed marker
+    [SerializeField] ImageMarkerOrigin marker;        // MarkerAlign
+    [SerializeField] Transform markerRoot;            // MarkerRoot
+    [SerializeField] bool requireMarker = false;      // tick for the demo with the printed marker
+    [SerializeField] bool useMarkerPlane = true;      // aligned marker: its table plane works even if ARCore found no plane
+    [SerializeField] bool allowFeaturePoints = true;  // last resort: approximate surface from feature points
+    [SerializeField] float yawOffset = 180f;          // the device faces the player who placed it
 
-    static readonly System.Collections.Generic.List<ARRaycastHit> hits = new();
+    static readonly List<ARRaycastHit> hits = new();
     GameObject reticle, selection;
-    string selectedId, lastTapId;
+    string selectedId, lastTapId, lastHow = "none";
+    bool hitNow;
     float lastTapTime;
     GUIStyle hint;
 
@@ -24,39 +29,54 @@ public class ArInteraction : MonoBehaviour
 
     bool Building => GameActions.InGame && GameActions.IsBlue && GameActions.Phase == "build";
     bool Aligned => !requireMarker || marker == null || marker.IsAligned;
+    float Yaw => Camera.main.transform.eulerAngles.y + yawOffset;
+
     GameObject MakeDisc(Color c, float diameter)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         Destroy(go.GetComponent<Collider>());
         go.transform.localScale = new Vector3(diameter, 0.003f, diameter);
-        go.GetComponent<Renderer>().material.color = c;
+        var shader = Shader.Find("Sprites/Default");   // always included in builds
+        if (shader != null) go.GetComponent<Renderer>().material = new Material(shader) { color = c };
         go.SetActive(false);
         return go;
     }
 
     void Start()
     {
-        reticle = MakeDisc(new Color(0.22f, 0.65f, 1f), 0.12f);
-        selection = MakeDisc(new Color(1f, 0.8f, 0.2f), 0.22f);
+        reticle = MakeDisc(new Color(0.22f, 0.65f, 1f, 0.9f), 0.12f);
+        selection = MakeDisc(new Color(1f, 0.8f, 0.2f, 0.9f), 0.22f);
     }
 
-    // only detected planes: a device is never placed in mid-air
-    bool TryHit(Vector2 screen, out Vector3 pos)
+    bool TryHit(Vector2 screen, out Vector3 pos, out string how)
     {
         if (raycastManager.Raycast(screen, hits, TrackableType.PlaneWithinPolygon))
-        { pos = hits[0].pose.position; return true; }
+        { pos = hits[0].pose.position; how = "surface"; return true; }
+
+        if (useMarkerPlane && marker != null && marker.IsAligned && marker.How == "marker" && markerRoot != null)
+        {
+            var ray = Camera.main.ScreenPointToRay(screen);
+            var table = new Plane(Vector3.up, markerRoot.position);
+            if (table.Raycast(ray, out float d) && d < 4f)
+            { pos = ray.GetPoint(d); how = "marker table"; return true; }
+        }
+
+        if (allowFeaturePoints &&
+            raycastManager.Raycast(screen, hits, TrackableType.PlaneEstimated | TrackableType.FeaturePoint))
+        { pos = hits[0].pose.position; how = "approximate"; return true; }
+
         pos = default;
+        how = "none";
         return false;
     }
 
-    float Yaw => Camera.main.transform.eulerAngles.y + yawOffset;
-
     void OnPlaceRequested(string deviceId)
     {
-        if (!Aligned) { Debug.Log("[Place] scan the marker first"); return; }
+        if (!Aligned) { Debug.Log("[Place] look at the marker first"); return; }
         var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
-        if (!TryHit(center, out var p)) { Debug.Log("[Place] aim at a detected surface"); return; }
+        if (!TryHit(center, out var p, out var how)) { Debug.Log("[Place] no surface under the disc"); return; }
         selectedId = deviceId;
+        Debug.Log("[Place] " + deviceId + " on " + how);
         placement.PlaceWorld(deviceId, p, Yaw);
     }
 
@@ -64,7 +84,13 @@ public class ArInteraction : MonoBehaviour
     {
         bool building = Building;
         var center = new Vector2(Screen.width / 2f, Screen.height / 2f);
-        if (building && Aligned && TryHit(center, out var rp))
+
+        Vector3 rp = default;
+        string how = "none";
+        hitNow = building && Aligned && TryHit(center, out rp, out how);
+        lastHow = hitNow ? how : "none";
+
+        if (hitNow)
         {
             reticle.SetActive(true);
             reticle.transform.position = rp + Vector3.up * 0.002f;
@@ -89,7 +115,7 @@ public class ArInteraction : MonoBehaviour
         if (id != null) { OnDeviceTap(id); return; }
 
         // free surface: move the selected device there
-        if (building && Aligned && selectedId != null && TryHit(pos, out var tp))
+        if (building && Aligned && selectedId != null && TryHit(pos, out var tp, out _))
             placement.PlaceWorld(selectedId, tp, Yaw);
     }
 
@@ -153,13 +179,15 @@ public class ArInteraction : MonoBehaviour
         if (!Building) return;
         if (hint == null)
         {
-            hint = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold };
+            hint = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = true };
             hint.normal.textColor = new Color(1f, 0.8f, 0.2f);
         }
-        string text = !Aligned ? "Look at the printed marker to start"
-                    : selectedId != null ? "Tap a surface to move: " + selectedId
-                    : "Aim the blue disc at a surface, press PLACE";
-        GUI.Label(new Rect(20, 280, Screen.width - 40, 40), text, hint);
+        string text;
+        if (!Aligned) text = "Set the origin first: scan the marker or press Origin here";
+        else if (selectedId != null) text = "Tap a surface to move: " + selectedId;
+        else if (hitNow) text = "Press PLACE (" + lastHow + ")";
+        else text = "No surface under the disc: move the phone slowly over a textured desk";
+        GUI.Label(new Rect(20, Screen.height * 0.22f, Screen.width - 40, 80), text, hint);
     }
 
     bool TryGetTap(out Vector2 pos)

@@ -11,10 +11,14 @@ public class StateRenderer : MonoBehaviour
     [SerializeField] GameObject hiddenClockPrefab;
     [SerializeField] GameObject hiddenPlantPrefab;
     [SerializeField] GameObject hiddenBookPrefab;
-    [SerializeField, Range(0.2f, 2f)] float camouflageScale = 0.6f;
-    [SerializeField] Vector3 camouflageOffset = Vector3.zero;   // metres, relative to the device
-    [SerializeField] float camouflageYaw = 180f;                // degrees: turns the object to face the player
-    [SerializeField] bool keepDeviceVisible = false;            // show the device and the camouflage together
+
+    [Header("Camouflage size, largest dimension in metres")]
+    [SerializeField] float clockSize = 0.16f;
+    [SerializeField] float plantSize = 0.26f;
+    [SerializeField] float bookSize = 0.20f;
+    [SerializeField] Vector3 camouflageOffset = Vector3.zero;
+    [SerializeField] float camouflageYaw = 180f;
+    [SerializeField] bool keepDeviceVisible = false;
 
     readonly Dictionary<string, GameObject> ghosts = new();
     readonly Dictionary<string, Collider> ghostColliders = new();
@@ -69,6 +73,17 @@ public class StateRenderer : MonoBehaviour
         }
     }
 
+    float SizeForSpot(string spot)
+    {
+        switch (spot)
+        {
+            case "clock": return clockSize;
+            case "potted plant": return plantSize;
+            case "book": return bookSize;
+            default: return 0.2f;
+        }
+    }
+
     void RemoveCamo(string id)
     {
         if (camo.TryGetValue(id, out var go) && go != null) Destroy(go);
@@ -79,26 +94,44 @@ public class StateRenderer : MonoBehaviour
     // Blue sees a camouflage object (clock, plant, book) instead of a hidden device
     void ApplyCamouflage(string id, JObject dev)
     {
+        var deviceT = placement.GetDevice(id);
+        if (deviceT == null) { RemoveCamo(id); return; }
+
         string spot = GameActions.HiddenIn(dev);
         bool revealed = dev.Value<bool?>("revealed") ?? false;
-        bool hide = GameActions.IsBlue && spot != null && !revealed;
+        bool wantCamo = GameActions.IsBlue && spot != null && !revealed;
 
-        var deviceT = placement.GetDevice(id);
-        if (deviceT != null) deviceT.gameObject.SetActive(keepDeviceVisible || !hide);
-
-        var prefab = hide ? PrefabForSpot(spot) : null;
-        if (prefab == null || deviceT == null) { RemoveCamo(id); return; }
+        if (!wantCamo)
+        {
+            deviceT.gameObject.SetActive(true);
+            RemoveCamo(id);
+            return;
+        }
 
         if (camo.ContainsKey(id) && camoSpot[id] != spot) RemoveCamo(id);
+
         if (!camo.TryGetValue(id, out var go) || go == null)
         {
+            var prefab = PrefabForSpot(spot);
+            if (prefab == null) { deviceT.gameObject.SetActive(true); return; }
+
             go = Instantiate(prefab, root);
+            go.transform.localPosition = deviceT.localPosition + camouflageOffset;
+            go.transform.localRotation = deviceT.localRotation * Quaternion.Euler(0f, camouflageYaw, 0f);
+            if (!FitSize.ToLargestDimension(go, SizeForSpot(spot)))
+            {
+                Debug.LogWarning("[Camo] " + prefab.name + " has no mesh: the device stays visible");
+                Destroy(go);
+                deviceT.gameObject.SetActive(true);
+                return;
+            }
             camo[id] = go;
             camoSpot[id] = spot;
         }
+
         go.transform.localPosition = deviceT.localPosition + camouflageOffset;
         go.transform.localRotation = deviceT.localRotation * Quaternion.Euler(0f, camouflageYaw, 0f);
-        go.transform.localScale = Vector3.one * camouflageScale;
+        deviceT.gameObject.SetActive(keepDeviceVisible);
     }
 
     void ApplyDevices()
