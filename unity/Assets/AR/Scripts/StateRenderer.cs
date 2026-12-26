@@ -12,6 +12,9 @@ public class StateRenderer : MonoBehaviour
     [SerializeField] GameObject hiddenPlantPrefab;
     [SerializeField] GameObject hiddenBookPrefab;
     [SerializeField, Range(0.2f, 2f)] float camouflageScale = 0.6f;
+    [SerializeField] Vector3 camouflageOffset = Vector3.zero;   // metres, relative to the device
+    [SerializeField] float camouflageYaw = 180f;                // degrees: turns the object to face the player
+    [SerializeField] bool keepDeviceVisible = false;            // show the device and the camouflage together
 
     readonly Dictionary<string, GameObject> ghosts = new();
     readonly Dictionary<string, Collider> ghostColliders = new();
@@ -81,7 +84,7 @@ public class StateRenderer : MonoBehaviour
         bool hide = GameActions.IsBlue && spot != null && !revealed;
 
         var deviceT = placement.GetDevice(id);
-        if (deviceT != null) deviceT.gameObject.SetActive(!hide);
+        if (deviceT != null) deviceT.gameObject.SetActive(keepDeviceVisible || !hide);
 
         var prefab = hide ? PrefabForSpot(spot) : null;
         if (prefab == null || deviceT == null) { RemoveCamo(id); return; }
@@ -93,8 +96,8 @@ public class StateRenderer : MonoBehaviour
             camo[id] = go;
             camoSpot[id] = spot;
         }
-        go.transform.localPosition = deviceT.localPosition;
-        go.transform.localRotation = deviceT.localRotation;
+        go.transform.localPosition = deviceT.localPosition + camouflageOffset;
+        go.transform.localRotation = deviceT.localRotation * Quaternion.Euler(0f, camouflageYaw, 0f);
         go.transform.localScale = Vector3.one * camouflageScale;
     }
 
