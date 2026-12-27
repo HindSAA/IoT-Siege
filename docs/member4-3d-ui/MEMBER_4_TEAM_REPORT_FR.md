@@ -1,55 +1,91 @@
-# IoT Siege - Bilan de la contribution Member 4
+# Rapport de contribution — Member 4
 
-**Périmètre : 3D, effets visuels et handoff UI**
-**Date : 9 décembre 2026 | Branche : `develop`**
+- **Rôle :** 3D, effets visuels et interface visuelle
+- **Date :** 22 décembre 2026
+- **Branche livrée :** `develop` — commit `4fbab97`
 
-## Résumé pour l'équipe
+## Résumé
 
-La base visuelle Member 4 est prête dans le dépôt partagé : un ensemble réaliste de 15 modèles 3D, cinq prefabs de placement Unity pour Member 3, effets visuels et maquettes d'interface. La scène `Member4_Realistic_Game_Experience` est la présentation 3D actuelle. Les prochaines étapes dépendent de l'intégration des ancres partagées par Member 3 et de la connexion de l'interface à l'état réel du jeu par Member 5.
+La contribution Member 4 fournit les modèles 3D réalistes du jeu, les prefabs AR et VFX Unity, ainsi que dix écrans UI en prefabs Canvas. L’interface a été rendue plus transparente pour laisser voir la caméra AR, les modèles de placement ont été réduits et le placement bleu partage ses coordonnées avec le serveur de match.
 
-## Livrables
+## Livrables 3D
 
-### Modèles AR - 5 objets
+### Collection de modèles
 
-- Routeur, caméra IP, prise connectée, enceinte connectée et forteresse « Port House ».
-- Sources GLB, manifeste de dimensions et axes, et cinq prefabs glisser-déposer dans `unity/Assets/Prefabs/Member4_AR/`.
-- Le menu Unity **IoT Siege > Build Member 4 AR Prefabs** reconstruit les prefabs après import des modèles.
+Quinze modèles réalistes sont présents dans `unity/Assets/Models/Member4_Realistic/` :
 
-### Modèles gameplay et effets - 15 objets actuels
+- Routeur, caméra IP, prise connectée et enceinte connectée
+- Forteresse Port House
+- Scout Drone, Drone Swarm et Sapper Bot
+- Shield Dome et Firewall Wall
+- Ghost Reveal
+- Hidden Clock, Hidden Plant et Hidden Book
+- Captured Flag VFX
 
-Routeur, caméra IP, prise connectée, enceinte connectée, forteresse Port House, Scout Drone, Drone Swarm, Sapper Bot, Shield Dome, Firewall Wall, Ghost Reveal, Hidden Clock, Hidden Plant, Hidden Book et Captured Flag VFX. L'ensemble actuel est rangé dans `unity/Assets/Models/Member4_Realistic/` et présenté dans la scène de jeu réaliste.
+La scène `unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity` sert de présentation 3D de cette collection.
 
-### Handoff UI - 9 écrans
+### Prefabs de placement AR
 
-Les neuf artboards SVG mobiles couvrent le placement, le choix d'une cachette, l'inspecteur d'appareil, la reconnaissance, les cartes d'attaque, la défense, le rapport de match, la victoire et la défaite. `screen_contract.json` indique quelles données et quels états l'interface doit recevoir. Ces fichiers définissent le visuel et les liaisons attendues ; ils ne sont pas une interface Unity interactive déjà connectée au serveur.
+Cinq prefabs Unity sont disponibles dans `unity/Assets/Prefabs/Member4_AR/` : routeur, caméra, prise, enceinte et forteresse. Les modèles AR ont été réduits à environ 78 % de leur échelle précédente afin de mieux tenir sur une surface réelle.
 
-## Vérifications effectuées
+La scène de développement AR `unity/Assets/AR/Scenes/AR_Dev.unity` utilise maintenant un seul `PlacementManager` et un seul `DevicePlacer`. Les prefabs routeur, caméra, prise et enceinte sont associés aux identifiants de placement du jeu.
 
-- Le projet est configuré pour Unity `6000.0.85f2`. Utiliser cette version dans Unity Hub.
-- La scène `Member4_Realistic_Game_Experience` est la seule scène de présentation 3D Member 4 conservée dans le projet.
-- Le générateur Unity a confirmé la création ou mise à jour de **5/5 prefabs AR**.
-- Le verrouillage des paquets Unity est synchronisé dans le dépôt. L'erreur « Project has invalid dependencies » rencontrée avec Unity 6.6 n'apparaît plus dans la version prévue.
-- La Console affiche encore deux avertissements URP liés à des types PathTracing manquants dans `UniversalRenderPipelineGlobalSettings`. Ils n'empêchent pas l'affichage de la galerie ; ils restent à revoir lors de la préparation d'un build final.
-- Aucun APK/IPA ni test de synchronisation sur deux téléphones n'a été réalisé dans cette contribution.
+### Effets visuels
 
-## Suite d'intégration par membre
+Sept prefabs réutilisables sont rangés dans `unity/Assets/Prefabs/Member4_VFX/` :
 
-**Member 3 - AR :** placer les cinq prefabs sous l'ancre de salle partagée, régler l'échelle et l'orientation sur la surface réelle, puis vérifier que les deux téléphones affichent le même objet au même endroit.
+- `Smoke_Burst`
+- `Sparks_Burst`
+- `Swarm_Pulse` — effet en boucle, à arrêter lorsque l’événement Drone Swarm se termine
+- `Shield_Pulse`
+- `Ghost_Reveal`
+- `Firewall_Activation`
+- `Captured_Flag_Burst`
 
-**Member 5 - UI :** ouvrir `docs/member4-3d-ui/UI/preview.html`, implémenter les écrans dans Unity Canvas et relier crédits, santé, phases, cartes, rapports et résultats aux vraies données du jeu/serveur. Les exemples dans les maquettes ne sont pas des résultats de scan réels.
+Les six autres effets sont des bursts qui se détruisent après leur lecture.
 
-**Member 2 - données :** fournir les résultats de scan, re-scan et match que l'interface doit afficher.
+## Livrables UI
 
-**Équipe - démo :** enregistrer la démonstration à deux appareils après intégration des ancres, de l'état du jeu et de la synchronisation réseau.
+Les dix écrans Canvas sont des prefabs Unity dans `unity/Assets/Prefabs/Member4_UI/` :
 
-## Message oral prêt à partager
+1. `01_BuildScreen`
+2. `02_HideScreen`
+3. `03_DeviceInspectorScreen`
+4. `04_ReconScreen`
+5. `05_AttackCardsScreen`
+6. `06_DefensesScreen`
+7. `07_MatchReportScreen`
+8. `08_VictoryScreen`
+9. `09_DefeatScreen`
+10. `10_LobbyScreen`
 
-> Ma partie Member 4 fournit les modèles 3D réalistes et effets visuels, cinq prefabs AR prêts à être placés, ainsi que neuf maquettes UI avec leur contrat de données. La scène de jeu présente les 15 modèles ; le dépôt `develop` contient les livrables. Member 3 doit maintenant connecter et calibrer les prefabs sur l'ancre partagée ; Member 5 doit relier les écrans aux données réelles du jeu. La démo à deux téléphones viendra après ces intégrations.
+Le fond plein écran est presque transparent, la grille est discrète et les panneaux restent translucides. Cela conserve les textes lisibles tout en laissant davantage voir l’image caméra. Les écrans gardent leurs rôles et noms d’objets attendus pour faciliter les connexions de Member 5. Les lignes de coordonnées ont été ajoutées à l’inspecteur, à la reconnaissance et à la cible d’attaque.
 
-## Fichiers utiles
+Pour les trouver dans Unity, ouvrir l’onglet **Project**, puis **Assets → Prefabs → Member4_UI**. Ils ne s’affichent pas automatiquement dans la Hierarchy tant qu’ils ne sont pas instanciés dans une scène.
 
-- `unity/Assets/AR/README.md` - placement AR et responsabilités de Member 3.
-- `unity/Assets/UI/README.md` - écrans et handoff vers Member 5.
-- `docs/member4-3d-ui/INTEGRATION_CHECKLIST.md` - checklist et plan de capture de démo.
-- `docs/member4-3d-ui/UI/screen_contract.json` - données, actions et états par écran.
-- GitHub : `https://github.com/HindSAA/IoT-Siege/tree/develop`.
+## Liaison au serveur et coordonnées
+
+- `GameServerClient` fournit la connexion WebSocket, l’authentification par code de match et la réception des états, effets et erreurs du serveur.
+- Le prefab Lobby contient les champs d’adresse serveur et de code de match, ainsi que les boutons Connect et Ready. `GameServerLobbyBinder` les relie au serveur et affiche les états de connexion et de l’adversaire.
+- `PlacementManager` choisit le prefab lié à l’appareil placé et envoie les positions Blue au serveur avec `device_id`, `x`, `y`, `z` et `rot_y`.
+- Les écrans peuvent afficher les coordonnées des appareils présents dans l’état filtré reçu du serveur.
+- Le serveur ne montre pas l’identité et la position détaillée des appareils cachés à Red avant la reconnaissance. Après le scan, Red reçoit les appareils découverts et des coordonnées anonymisées pour les objets encore cachés.
+
+## Vérifications
+
+- Projet ouvert avec Unity `6000.0.85f2`.
+- La compilation Unity après rechargement des scripts a affiché **0 erreurs et 0 avertissements** dans la Console.
+- La commande **IoT Siege → Configure Shared AR Placement** a confirmé la configuration et l’enregistrement de la scène AR.
+- Les changements UI, AR et serveur ont été poussés sur `develop`.
+
+## Limites et prochaine vérification d’équipe
+
+Aucun build mobile ni essai en direct avec deux téléphones n’a été réalisé dans cette contribution. La validation finale doit connecter les deux équipes au même serveur et au même match, placer les appareils depuis Blue, puis lancer Scout Drone depuis Red pour vérifier l’arrivée des coordonnées sur les deux appareils.
+
+Member 3 doit vérifier le placement sur son ancre de salle partagée si son application utilise une scène AR différente de `AR_Dev.unity`. Member 5 peut récupérer les prefabs depuis la branche `develop` et les relier à son flux UI et aux événements de jeu. Les VFX doivent être déclenchés par les événements de match correspondants.
+
+## Liens de partage
+
+- [Dépôt IoT Siege — branche develop](https://github.com/HindSAA/IoT-Siege/tree/develop)
+- [Prefabs Canvas Member 4](https://github.com/HindSAA/IoT-Siege/tree/develop/unity/Assets/Prefabs/Member4_UI)
+- [Scène de présentation 3D](https://github.com/HindSAA/IoT-Siege/blob/develop/unity/Assets/Scenes/Member4_Realistic_Game_Experience.unity)
