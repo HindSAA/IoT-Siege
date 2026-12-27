@@ -250,6 +250,7 @@ GameObject:
   - component: {fileID: 52350659}
   - component: {fileID: 52350660}
   - component: {fileID: 52350661}
+  - component: {fileID: 52350662}
   m_Layer: 0
   m_Name: Placement
   m_TagString: Untagged
@@ -460,6 +461,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 456415af38e953c4dbc5b73a04b38ebb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &52350662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52350649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 026eddfaa9be6ee4caecab7e7310be71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  placement: {fileID: 52350650}
+  root: {fileID: 330747494}
+  droneSwarmPrefab: {fileID: 4768304848236247069, guid: 4ba849d4b7f7b444dbce396052f00963, type: 3}
+  sapperPrefab: {fileID: 7714602715621698899, guid: baa50978b503bf7469dfdc82f65e1294, type: 3}
+  scoutDronePrefab: {fileID: 2407810938809812610, guid: 8e80f3cdad4f07c449c1c23f7f310525, type: 3}
+  revealPrefab: {fileID: 7480886875523892987, guid: e3b5fcbdc65dc5648849baf69f4947ab, type: 3}
+  spyPrefab: {fileID: 0}
+  artilleryPrefab: {fileID: 0}
+  droneSwarmSize: 0.35
+  sapperSize: 0.18
+  scoutSize: 0.15
+  revealSize: 0.25
+  spySize: 0.12
+  artillerySize: 0.12
+  startDistance: 1.2
+  startHeight: 0.6
 --- !u!1 &72989974
 GameObject:
   m_ObjectHideFlags: 0
