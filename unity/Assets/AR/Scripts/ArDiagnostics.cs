@@ -14,7 +14,8 @@ public class ArDiagnostics : MonoBehaviour
     [SerializeField] PlacementManager placement;
     [SerializeField] bool show = true;   // untick for the final recording
 
-    const string Version = "AR build 26-dec-B";
+    const string Version = "AR build 26-dec-C";
+    
     static readonly List<ARRaycastHit> hits = new();
 
     string cached = "";
@@ -66,8 +67,10 @@ public class ArDiagnostics : MonoBehaviour
         sb.AppendLine("Decorations " + St(FindFirstObjectByType<DeviceDecorations>()) +
                       "  Effects " + St(FindFirstObjectByType<EffectPlayer>()) +
                       "  ScreenFlow " + (ScreenFlow.Instance != null ? "yes" : "NO"));
+        sb.AppendLine("Last effect: " + EffectPlayer.LastEffect);
         return sb.ToString();
     }
+
 
     void OnGUI()
     {

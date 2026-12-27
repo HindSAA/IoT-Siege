@@ -83,6 +83,7 @@ public class PlacementManager : MonoBehaviour
         go.transform.localPosition = local;
         go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
         placed[id] = go;
+        go.transform.localScale = Vector3.one * deviceScale;
     }
 
     public void Save()

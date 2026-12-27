@@ -110,14 +110,14 @@ public class StateRenderer : MonoBehaviour
 
         if (camo.ContainsKey(id) && camoSpot[id] != spot) RemoveCamo(id);
 
+        Quaternion rot = deviceT.rotation * Quaternion.Euler(0f, camouflageYaw, 0f);
         if (!camo.TryGetValue(id, out var go) || go == null)
         {
             var prefab = PrefabForSpot(spot);
             if (prefab == null) { deviceT.gameObject.SetActive(true); return; }
 
             go = Instantiate(prefab, root);
-            go.transform.localPosition = deviceT.localPosition + camouflageOffset;
-            go.transform.localRotation = deviceT.localRotation * Quaternion.Euler(0f, camouflageYaw, 0f);
+            go.transform.rotation = rot;
             if (!FitSize.ToLargestDimension(go, SizeForSpot(spot)))
             {
                 Debug.LogWarning("[Camo] " + prefab.name + " has no mesh: the device stays visible");
@@ -129,8 +129,8 @@ public class StateRenderer : MonoBehaviour
             camoSpot[id] = spot;
         }
 
-        go.transform.localPosition = deviceT.localPosition + camouflageOffset;
-        go.transform.localRotation = deviceT.localRotation * Quaternion.Euler(0f, camouflageYaw, 0f);
+        go.transform.rotation = rot;
+        FitSize.StandOn(go, deviceT.position + camouflageOffset);
         deviceT.gameObject.SetActive(keepDeviceVisible);
     }
 

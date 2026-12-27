@@ -248,6 +248,8 @@ GameObject:
   - component: {fileID: 52350657}
   - component: {fileID: 52350658}
   - component: {fileID: 52350659}
+  - component: {fileID: 52350660}
+  - component: {fileID: 52350661}
   m_Layer: 0
   m_Name: Placement
   m_TagString: Untagged
@@ -343,7 +345,7 @@ MonoBehaviour:
   plantSize: 0.26
   bookSize: 0.2
   camouflageOffset: {x: 0, y: 0, z: 0}
-  camouflageYaw: 180
+  camouflageYaw: 0
   keepDeviceVisible: 0
 --- !u!114 &52350655
 MonoBehaviour:
@@ -358,10 +360,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   placement: {fileID: 52350650}
-  capturedPrefab: {fileID: 0}
+  root: {fileID: 330747494}
   shieldPrefab: {fileID: 5511904892533325790, guid: d9a9a568630f2b74bb31a68bcca3a773, type: 3}
+  shieldSize: 0.32
   shieldSeconds: 4
-  flagHeight: 0.12
+  flashSeconds: 3
 --- !u!114 &52350656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -402,6 +405,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   placement: {fileID: 52350650}
+  root: {fileID: 330747494}
   fortressPrefab: {fileID: 7766887532736596935, guid: 62b3b3c8995b8ab45a1559f014cd1655, type: 3}
   capturedFlagPrefab: {fileID: 5598121217052029970, guid: 83fc772e5fff16245836b7e1c04e6daf, type: 3}
   shieldDomePrefab: {fileID: 5511904892533325790, guid: d9a9a568630f2b74bb31a68bcca3a773, type: 3}
@@ -428,6 +432,34 @@ MonoBehaviour:
   marker: {fileID: 499521956}
   placement: {fileID: 52350650}
   show: 1
+--- !u!114 &52350660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52350649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b454c1508f9d9941b399e1932e6a015, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  placement: {fileID: 52350650}
+  root: {fileID: 330747494}
+  height: 0.34
+  spacing: 0.075
+--- !u!114 &52350661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52350649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 456415af38e953c4dbc5b73a04b38ebb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &72989974
 GameObject:
   m_ObjectHideFlags: 0
@@ -7598,7 +7630,7 @@ MonoBehaviour:
   placement: {fileID: 52350650}
   marker: {fileID: 499521956}
   markerRoot: {fileID: 330747494}
-  requireMarker: 0
+  requireMarker: 1
   useMarkerPlane: 1
   allowFeaturePoints: 1
   yawOffset: 180
@@ -8816,7 +8848,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 499521956}
         m_TargetAssemblyTypeName: ImageMarkerOrigin, Assembly-CSharp
-        m_MethodName: Resync
+        m_MethodName: SetOriginHere
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

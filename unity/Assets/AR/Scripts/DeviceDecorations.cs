@@ -4,20 +4,22 @@ using UnityEngine;
 public class DeviceDecorations : MonoBehaviour
 {
     [SerializeField] PlacementManager placement;
+    [SerializeField] Transform root;                 // MarkerRoot
     [SerializeField] GameObject fortressPrefab;
     [SerializeField] GameObject capturedFlagPrefab;
     [SerializeField] GameObject shieldDomePrefab;
 
     [Header("Largest dimension, metres")]
-    [SerializeField] float fortressSize = 0.28f;
+    [SerializeField] float fortressSize = 0.22f;
     [SerializeField] float flagSize = 0.16f;
     [SerializeField] float shieldSize = 0.30f;
 
     [Header("Height above the device base, metres")]
-    [SerializeField] float fortressHeight = 0.16f;
+    [SerializeField] float fortressHeight = 0.10f;
     [SerializeField] float flagHeight = 0.10f;
 
     readonly Dictionary<string, GameObject> items = new();
+    readonly HashSet<string> warned = new();
     float next;
 
     void Update()
@@ -33,9 +35,9 @@ public class DeviceDecorations : MonoBehaviour
                 string id = (string)dev["id"];
                 var t = placement.GetDevice(id);
                 if (t == null || !t.gameObject.activeSelf) continue;
-                Sync(keep, id + ":fortress", t, fortressPrefab, fortressSize, fortressHeight, true);
-                Sync(keep, id + ":flag", t, capturedFlagPrefab, flagSize, flagHeight, GameActions.IsCaptured(dev));
-                Sync(keep, id + ":shield", t, shieldDomePrefab, shieldSize, 0f, (string)dev["status"] == "quarantined");
+                Sync(keep, id + ":fortress", t, fortressPrefab, fortressSize, fortressHeight, true, false, Color.white);
+                Sync(keep, id + ":flag", t, capturedFlagPrefab, flagSize, flagHeight, GameActions.IsCaptured(dev), true, new Color(1f, 0.25f, 0.3f, 0.9f));
+                Sync(keep, id + ":shield", t, shieldDomePrefab, shieldSize, 0f, (string)dev["status"] == "quarantined", true, new Color(0.3f, 0.8f, 1f, 0.35f));
             }
         }
 
@@ -48,21 +50,27 @@ public class DeviceDecorations : MonoBehaviour
         }
     }
 
-    void Sync(HashSet<string> keep, string key, Transform parent, GameObject prefab,
-              float size, float height, bool wanted)
+    void Sync(HashSet<string> keep, string key, Transform device, GameObject prefab, float size,
+              float height, bool wanted, bool fallbackIfBroken, Color fallbackColor)
     {
-        if (!wanted || prefab == null) return;
-        keep.Add(key);
-        if (!items.TryGetValue(key, out var go) || go == null || go.transform.parent != parent)
+        if (!wanted) return;
+        if (!items.TryGetValue(key, out var go) || go == null)
         {
-            if (go != null) Destroy(go);
-            go = Instantiate(prefab, parent);
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.identity;
-            if (!FitSize.ToLargestDimension(go, size))
-                Debug.LogWarning("[Decor] " + prefab.name + " has no mesh: run IoT Siege > Check AR prefabs");
+            go = null;
+            if (prefab != null)
+            {
+                go = Instantiate(prefab, root);
+                if (!FitSize.ToLargestDimension(go, size)) { Destroy(go); go = null; }
+            }
+            if (go == null && fallbackIfBroken) go = FitSize.Fallback(root, fallbackColor, size);
+            if (go == null)
+            {
+                if (warned.Add(key)) Debug.LogWarning("[Decor] " + key + ": prefab missing or without model");
+                return;
+            }
             items[key] = go;
         }
-        go.transform.position = parent.position + Vector3.up * height;
+        keep.Add(key);
+        FitSize.StandOn(go, device.position + Vector3.up * height);
     }
 }

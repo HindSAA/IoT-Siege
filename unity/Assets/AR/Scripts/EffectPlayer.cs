@@ -3,11 +3,14 @@ using UnityEngine;
 
 public class EffectPlayer : MonoBehaviour
 {
+    public static string LastEffect = "none";
+
     [SerializeField] PlacementManager placement;
-    [SerializeField] GameObject capturedPrefab;   // captured device
-    [SerializeField] GameObject shieldPrefab;     // attack blocked / fix confirmed
-    [SerializeField] float shieldSeconds = 4f;
-    [SerializeField] float flagHeight = 0.12f;    // lifts the flag above the device
+    [SerializeField] Transform root;              // MarkerRoot
+    [SerializeField] GameObject shieldPrefab;
+    [SerializeField] float shieldSize = 0.32f;
+    [SerializeField] float shieldSeconds = 5f;
+    [SerializeField] float flashSeconds = 3f;
 
     NetworkClient net;
 
@@ -27,28 +30,33 @@ public class EffectPlayer : MonoBehaviour
     {
         string effect = (string)data["effect"];
         string id = (string)data["device_id"];
-        Debug.Log("[Effect] " + effect + " on " + id);
+        LastEffect = effect + " " + id + " (t=" + Time.time.ToString("0") + ")";
+        Debug.Log("[Effect] " + LastEffect);
 
-        if (effect == "attack_landed") Spawn(capturedPrefab, id, 0f, flagHeight);
-        else if (effect == "attack_blocked" || effect == "fix_confirmed") Spawn(shieldPrefab, id, shieldSeconds, 0f);
+        if (effect == "attack_blocked" || effect == "fix_confirmed")
+            Show(id, shieldPrefab, shieldSize, new Color(0.3f, 0.8f, 1f, 0.4f), shieldSeconds);
+        else if (effect == "attack_landed")
+            Show(id, null, 0.22f, new Color(1f, 0.25f, 0.3f, 0.45f), flashSeconds);
     }
 
-    void Spawn(GameObject prefab, string id, float lifetime, float height)
+    void Show(string id, GameObject prefab, float size, Color fallbackColor, float seconds)
     {
-        if (prefab == null) { Debug.LogWarning("[Effect] prefab not set"); return; }
-        if (string.IsNullOrEmpty(id)) return;
-        var target = placement.GetDevice(id);
-        if (target == null) { Debug.LogWarning("[Effect] device not found on this phone: " + id); return; }
+        var t = string.IsNullOrEmpty(id) ? null : placement.GetDevice(id);
+        if (t == null) { LastEffect += " [device missing on this phone]"; return; }
 
-        var go = Instantiate(prefab, target);
-        go.transform.localPosition = Vector3.up * height;
-        go.transform.localRotation = Quaternion.identity;
-        if (lifetime > 0f) Destroy(go, lifetime);
+        GameObject go = null;
+        if (prefab != null)
+        {
+            go = Instantiate(prefab, root);
+            if (!FitSize.ToLargestDimension(go, size)) { Destroy(go); go = null; }
+        }
+        if (go == null)
+        {
+            go = FitSize.Fallback(root, fallbackColor, size);
+            go.transform.position = t.position + Vector3.up * (size * 0.4f);
+        }
+        else FitSize.StandOn(go, t.position);
+
+        Destroy(go, seconds);
     }
-
-    [ContextMenu("Test captured on camera")]
-    void TestCaptured() => Spawn(capturedPrefab, "camera", 0f, flagHeight);
-
-    [ContextMenu("Test shield on camera")]
-    void TestShield() => Spawn(shieldPrefab, "camera", shieldSeconds, 0f);
 }
