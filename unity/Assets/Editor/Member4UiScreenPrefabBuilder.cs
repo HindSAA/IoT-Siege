@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Builds the visual-only mobile Canvas prefabs for Member 4's UI handoff.
-/// Buttons and value labels are named handoff points. This tool adds no game behavior or listeners.
+/// Builds the mobile Canvas prefabs for Member 4's UI handoff.
+/// The lobby can join the game server; the remaining controls are named handoff points for Member 5.
 /// </summary>
 public static class Member4UiScreenPrefabBuilder
 {
@@ -15,8 +15,8 @@ public static class Member4UiScreenPrefabBuilder
     private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
     private static readonly Color Navy = Hex("091422");
-    private static readonly Color PanelFill = Hex("122238");
-    private static readonly Color PanelRaised = Hex("172A40");
+    private static readonly Color PanelFill = WithAlpha(Hex("122238"), 0.62f);
+    private static readonly Color PanelRaised = WithAlpha(Hex("172A40"), 0.75f);
     private static readonly Color Border = Hex("30465F");
     private static readonly Color White = Hex("EAF2FB");
     private static readonly Color Muted = Hex("91A5BC");
@@ -34,7 +34,7 @@ public static class Member4UiScreenPrefabBuilder
     {
         BuildRequestedPrefabs();
         EditorUtility.DisplayDialog("Member 4 UI prefabs ready",
-            "Ten visual-only mobile Canvas prefabs were saved to Assets/Prefabs/Member4_UI.\n\nButtons have no game callbacks; Member 5 can connect them to game state.", "OK");
+            "Ten mobile Canvas prefabs were saved to Assets/Prefabs/Member4_UI.\n\nThe lobby can join the game server; named game controls are ready for Member 5 to bind.", "OK");
     }
 
     /// <summary>Batch-mode entry point for building prefabs without opening the Editor UI.</summary>
@@ -80,8 +80,13 @@ public static class Member4UiScreenPrefabBuilder
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0.5f;
         root.GetComponent<RectTransform>().sizeDelta = new Vector2(430f, 932f);
+        root.AddComponent<GameServerCoordinateView>();
+        if (title.Equals("Lobby", StringComparison.OrdinalIgnoreCase))
+            root.AddComponent<GameServerLobbyBinder>();
 
-        var body = Panel(root.transform, "ScreenBackdrop", 0, 0, 430, 932, Navy, false);
+        // Leave the AR/game view visible through the screen canvas. Cards stay legible while the
+        // full-page layer no longer paints an opaque slab over the camera feed.
+        var body = Panel(root.transform, "ScreenBackdrop", 0, 0, 430, 932, WithAlpha(Hex("07111D"), 0.06f), false);
         AddAtmosphere(body, team.IndexOf("RED", StringComparison.OrdinalIgnoreCase) >= 0 ? Red : Blue);
         AddHeader(body, title.ToUpperInvariant(), team, activePhase);
         content(body);
@@ -92,7 +97,7 @@ public static class Member4UiScreenPrefabBuilder
     private static void AddHeader(RectTransform parent, string title, string team, int activePhase)
     {
         var accent = team.IndexOf("RED", StringComparison.OrdinalIgnoreCase) >= 0 ? Red : Blue;
-        Panel(parent, "HeaderGlow", 0, 0, 430, 150, Hex("0B1929"), false);
+        Panel(parent, "HeaderGlow", 0, 0, 430, 150, WithAlpha(Hex("0B1929"), 0.76f), false);
         Dot(parent, "TeamStatusDot", 24, 25, 9, accent);
         Text(parent, "ProjectNameText", "IoT SIEGE", 42, 17, 128, 28, 15, White, true, TextAlignmentOptions.Left);
         Panel(parent, "TeamBadge", 256, 17, 150, 28, PanelRaised, true, accent);
@@ -119,7 +124,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void AddAtmosphere(RectTransform parent, Color accent)
     {
-        Panel(parent, "BackgroundGridTint", 0, 150, 430, 710, Hex("0B1726"), false);
+        Panel(parent, "BackgroundGridTint", 0, 150, 430, 710, WithAlpha(Hex("0B1726"), 0.05f), false);
         for (var i = 0; i < 10; i++)
             Panel(parent, "GridLine_H_" + i, 0, 186 + i * 62, 430, 1, WithAlpha(Hex("7188A1"), 0.08f), false);
         for (var i = 0; i < 6; i++)
@@ -187,20 +192,21 @@ public static class Member4UiScreenPrefabBuilder
         Text(parent, "InspectorSectionLabel", "DEVICE INSPECTOR  /  GATE-04", 34, 180, 360, 22, 10, Cyan, true, TextAlignmentOptions.Left);
         Text(parent, "DeviceNameText", "PORT HOUSE GATE", 34, 211, 332, 31, 19, White, true, TextAlignmentOptions.Left);
         Button(parent, "CloseInspectorButton", "×", 370, 203, 30, 30, PanelRaised, White, 18);
-        Text(parent, "DeviceAddressText", "192.168.04.01  ·  DEFENDER NETWORK", 34, 248, 354, 21, 10, Muted, false, TextAlignmentOptions.Left);
-        Panel(parent, "RiskStatePanel", 34, 285, 362, 46, Hex("3A1A27"), true, Red);
-        Dot(parent, "RiskStateIndicator", 51, 303, 10, Red);
-        Text(parent, "RiskStateText", "EXPOSED  /  REVIEW REQUIRED", 69, 296, 305, 25, 11, Red, true, TextAlignmentOptions.Left);
+        Text(parent, "DeviceAddressText", "192.168.04.01  ·  DEFENDER NETWORK", 34, 245, 354, 18, 9, Muted, false, TextAlignmentOptions.Left);
+        Text(parent, "DeviceWorldPositionText", "POSITION  X --   Y --   Z --", 34, 266, 354, 16, 8, Cyan, true, TextAlignmentOptions.Left);
+        Panel(parent, "RiskStatePanel", 34, 290, 362, 46, WithAlpha(Hex("3A1A27"), 0.76f), true, Red);
+        Dot(parent, "RiskStateIndicator", 51, 308, 10, Red);
+        Text(parent, "RiskStateText", "EXPOSED  /  REVIEW REQUIRED", 69, 301, 305, 25, 11, Red, true, TextAlignmentOptions.Left);
 
-        FieldRow(parent, "Ports", "PortsListText", "22  ·  80  ·  443", 34, 349, Cyan);
-        FieldRow(parent, "Services", "ServicesListText", "SSH  ·  HTTP  ·  HTTPS", 34, 419, Blue);
-        FieldRow(parent, "Versions", "VersionsListText", "OpenSSH 8.2  ·  nginx 1.18", 34, 489, Muted);
-        FieldRow(parent, "CVE IDs", "CVEListText", "CVE-2021-41773  ·  REVIEW", 34, 559, Amber);
-        Text(parent, "InspectorResultNoteText", "Sample values for layout only. Bind live scan findings before presenting results.", 34, 632, 352, 43, 9, Muted, false, TextAlignmentOptions.Left);
-        Panel(parent, "RepairOptionsPanel", 34, 693, 362, 102, PanelRaised, true, Border);
-        Text(parent, "RepairOptionsTitleText", "AVAILABLE REPAIR", 50, 707, 330, 19, 10, White, true, TextAlignmentOptions.Left);
-        Text(parent, "RepairOptionsText", "Patch gate service  ·  Cost 80 credits", 50, 733, 330, 22, 10, Muted, false, TextAlignmentOptions.Left);
-        Button(parent, "RequestRepairButton", "REQUEST REPAIR  ·  80 CR", 50, 760, 330, 34, Blue, Navy, 10);
+        FieldRow(parent, "Ports", "PortsListText", "22  ·  80  ·  443", 34, 354, Cyan);
+        FieldRow(parent, "Services", "ServicesListText", "SSH  ·  HTTP  ·  HTTPS", 34, 424, Blue);
+        FieldRow(parent, "Versions", "VersionsListText", "OpenSSH 8.2  ·  nginx 1.18", 34, 494, Muted);
+        FieldRow(parent, "CVE IDs", "CVEListText", "CVE-2021-41773  ·  REVIEW", 34, 564, Amber);
+        Text(parent, "InspectorResultNoteText", "Sample values for layout only. Bind live scan findings before presenting results.", 34, 637, 352, 43, 9, Muted, false, TextAlignmentOptions.Left);
+        Panel(parent, "RepairOptionsPanel", 34, 698, 362, 102, PanelRaised, true, Border);
+        Text(parent, "RepairOptionsTitleText", "AVAILABLE REPAIR", 50, 712, 330, 19, 10, White, true, TextAlignmentOptions.Left);
+        Text(parent, "RepairOptionsText", "Patch gate service  ·  Cost 80 credits", 50, 738, 330, 22, 10, Muted, false, TextAlignmentOptions.Left);
+        Button(parent, "RequestRepairButton", "REQUEST REPAIR  ·  80 CR", 50, 765, 330, 34, Blue, Navy, 10);
     }
 
     private static void ReconScreenContent(RectTransform parent)
@@ -210,7 +216,7 @@ public static class Member4UiScreenPrefabBuilder
         Text(parent, "ScanStateText", "SCAN READY  /  GHOST MARKER IDLE", 58, 173, 332, 21, 11, White, true, TextAlignmentOptions.Left);
         Text(parent, "DroneStateText", "SCOUT DRONE  ·  STANDBY", 58, 197, 326, 18, 9, Muted, false, TextAlignmentOptions.Left);
 
-        Panel(parent, "RadarPanel", 20, 244, 390, 408, Hex("0C1B2B"), true, Border);
+        Panel(parent, "RadarPanel", 20, 244, 390, 408, WithAlpha(Hex("0C1B2B"), 0.72f), true, Border);
         Text(parent, "RadarTitleText", "GHOST REVEAL  /  AREA SCAN", 40, 262, 350, 21, 10, Cyan, true, TextAlignmentOptions.Left);
         RadarRing(parent, "RadarOuterRing", 215, 448, 258, WithAlpha(Cyan, 0.28f));
         RadarRing(parent, "RadarMidRing", 215, 448, 188, WithAlpha(Cyan, 0.42f));
@@ -223,22 +229,24 @@ public static class Member4UiScreenPrefabBuilder
         Text(parent, "RadarLegendText", "CYAN  GHOST REVEAL      RED  TARGET", 40, 611, 352, 18, 9, Muted, false, TextAlignmentOptions.Center);
 
         Text(parent, "RevealedTargetsText", "REVEALED TARGETS   1", 24, 671, 382, 20, 11, White, true, TextAlignmentOptions.Left);
-        Panel(parent, "ReconTargetRow", 22, 701, 386, 58, PanelFill, true, Border);
-        Text(parent, "RevealedTargetNameText", "PORT HOUSE  /  GATE-04", 38, 714, 250, 19, 10, White, true, TextAlignmentOptions.Left);
+        Panel(parent, "ReconTargetRow", 22, 701, 386, 68, PanelFill, true, Border);
+        Text(parent, "RevealedTargetNameText", "PORT HOUSE  /  GATE-04", 38, 710, 250, 18, 10, White, true, TextAlignmentOptions.Left);
         Text(parent, "RevealedTargetRiskText", "REVIEW", 302, 714, 82, 19, 9, Amber, true, TextAlignmentOptions.Right);
-        Text(parent, "ResultTimeRemainingText", "RESULT EXPIRES  00:30", 38, 737, 345, 15, 8, Muted, false, TextAlignmentOptions.Left);
-        Button(parent, "RequestReconButton", "REQUEST RECON SCAN", 22, 781, 386, 51, Cyan, Navy, 12);
+        Text(parent, "RevealedTargetCoordinatesText", "X --.--   Y --.--   Z --.--", 38, 739, 214, 16, 8, Cyan, true, TextAlignmentOptions.Left);
+        Text(parent, "ResultTimeRemainingText", "EXPIRES 00:30", 262, 739, 122, 16, 8, Muted, false, TextAlignmentOptions.Right);
+        Button(parent, "RequestReconButton", "REQUEST RECON SCAN", 22, 789, 386, 48, Cyan, Navy, 12);
     }
 
     private static void AttackScreenContent(RectTransform parent)
     {
-        Panel(parent, "SelectedTargetPanel", 20, 157, 390, 66, PanelFill, true, Border);
-        Text(parent, "SelectedTargetLabel", "SELECTED TARGET", 36, 168, 160, 16, 8, Muted, true, TextAlignmentOptions.Left);
-        Text(parent, "SelectedTargetText", "PORT HOUSE  /  GATE-04", 36, 187, 355, 22, 11, White, true, TextAlignmentOptions.Left);
-        AttackCard(parent, "SpyCardButton", "SPY", "RECON / INTELLIGENCE", "60 EN", "Requires an available target", 233, Red, false);
-        AttackCard(parent, "ArtilleryCardButton", "ARTILLERY", "AREA ATTACK", "120 EN", "Requires a revealed target", 341, Red, false);
-        AttackCard(parent, "DroneSwarmCardButton", "DRONE SWARM", "DISTRACTION", "60 EN", "Requires a visible unlocked target", 449, Red, false);
-        AttackCard(parent, "SapperBotCardButton", "SAPPER BOT", "BREACH UNIT", "120 EN", "Requires Recon level 2", 557, Muted, true);
+        Panel(parent, "SelectedTargetPanel", 20, 157, 390, 82, PanelFill, true, Border);
+        Text(parent, "SelectedTargetLabel", "SELECTED TARGET", 36, 165, 160, 15, 8, Muted, true, TextAlignmentOptions.Left);
+        Text(parent, "SelectedTargetText", "PORT HOUSE  /  GATE-04", 36, 183, 355, 20, 10, White, true, TextAlignmentOptions.Left);
+        Text(parent, "SelectedTargetCoordinatesText", "WORLD POSITION  X --.--   Y --.--   Z --.--", 36, 208, 355, 17, 8, Cyan, true, TextAlignmentOptions.Left);
+        AttackCard(parent, "SpyCardButton", "SPY", "RECON / INTELLIGENCE", "60 EN", "Requires an available target", 249, Red, false);
+        AttackCard(parent, "ArtilleryCardButton", "ARTILLERY", "AREA ATTACK", "120 EN", "Requires a revealed target", 357, Red, false);
+        AttackCard(parent, "DroneSwarmCardButton", "DRONE SWARM", "DISTRACTION", "60 EN", "Requires a visible unlocked target", 465, Red, false);
+        AttackCard(parent, "SapperBotCardButton", "SAPPER BOT", "BREACH UNIT", "120 EN", "Requires Recon level 2", 573, Muted, true);
         Panel(parent, "AttackCreditSummary", 22, 680, 386, 43, PanelRaised, true, Border);
         Text(parent, "AttackCreditSummaryText", "AVAILABLE ENERGY   450", 38, 690, 354, 21, 10, Amber, true, TextAlignmentOptions.Left);
         Button(parent, "ConfirmAttackButton", "CONFIRM ATTACK CARD", 22, 773, 386, 48, Red, Navy, 12);
@@ -246,7 +254,7 @@ public static class Member4UiScreenPrefabBuilder
 
     private static void DefensesScreenContent(RectTransform parent)
     {
-        Panel(parent, "IncomingAttackPanel", 20, 157, 390, 68, Hex("241B25"), true, Red);
+        Panel(parent, "IncomingAttackPanel", 20, 157, 390, 68, WithAlpha(Hex("241B25"), 0.76f), true, Red);
         Dot(parent, "IncomingAttackIndicator", 39, 180, 11, Red);
         Text(parent, "IncomingAttackText", "INCOMING ATTACK  /  SPY", 59, 169, 322, 20, 10, White, true, TextAlignmentOptions.Left);
         Text(parent, "IncomingAttackTimerText", "IMPACT IN  00:18", 59, 192, 322, 18, 9, Amber, true, TextAlignmentOptions.Left);
