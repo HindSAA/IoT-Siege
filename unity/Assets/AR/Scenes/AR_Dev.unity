@@ -282,7 +282,7 @@ MonoBehaviour:
   - deviceId: speaker
     prefab: {fileID: 4033918054493575573, guid: 2f6bbe04f5ee95048bf72293a88bd8bc, type: 3}
   loadLocalCache: 0
-  deviceScale: 0.5
+  deviceScale: 0.38
 --- !u!4 &52350651
 Transform:
   m_ObjectHideFlags: 0
