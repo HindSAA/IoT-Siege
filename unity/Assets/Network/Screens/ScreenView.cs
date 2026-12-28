@@ -1,14 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using Newtonsoft.Json.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public abstract class ScreenView
 {
-    private static readonly string[] Phases = { "BUILD", "HIDE", "RECON", "BATTLE", "REPORT" };
+    private static readonly Color Blue = new Color(0.141f, 0.408f, 1f, 1f);
+    private static readonly Color Red = new Color(0.949f, 0.227f, 0.184f, 1f);
 
     private readonly Dictionary<string, GameObject> objects = new Dictionary<string, GameObject>();
+    private readonly List<CutPanel> teamPanels = new List<CutPanel>();
+    private PipMeter meter;
 
     public GameObject Root { get; private set; }
 
@@ -16,7 +21,7 @@ public abstract class ScreenView
 
     protected abstract string[] ExpectedNames { get; }
 
-    public void Attach(GameObject root, ScreenFlow flow, bool arMode)
+    public void Attach(GameObject root, ScreenFlow flow)
     {
         Root = root;
         Flow = flow;
@@ -26,35 +31,6 @@ public abstract class ScreenView
             if (!objects.ContainsKey(child.gameObject.name))
             {
                 objects[child.gameObject.name] = child.gameObject;
-            }
-        }
-        if (arMode)
-        {
-            foreach (KeyValuePair<string, GameObject> entry in objects)
-            {
-                if (entry.Key == "ScreenBackdrop")
-                {
-                    Image backdrop = entry.Value.GetComponent<Image>();
-                    if (backdrop != null)
-                    {
-                        backdrop.enabled = false;
-                    }
-                }
-                else if (entry.Key == "BackgroundGridTint" || entry.Key.Contains("RoomPreview") || entry.Key.StartsWith("GridLine_"))
-                {
-                    entry.Value.SetActive(false);
-                }
-            }
-        }
-        foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
-        {
-            if (text.overflowMode == TextOverflowModes.Ellipsis)
-            {
-                text.overflowMode = TextOverflowModes.Truncate;
-            }
-            if (text.gameObject.name.StartsWith("BottomNavIcon_"))
-            {
-                text.text = "";
             }
         }
         List<string> missing = new List<string>();
@@ -69,6 +45,15 @@ public abstract class ScreenView
         {
             Debug.LogWarning("[Screens] " + root.name + " is missing: " + string.Join(", ", missing));
         }
+        teamPanels.Clear();
+        foreach (CutPanel panel in root.GetComponentsInChildren<CutPanel>(true))
+        {
+            if (panel.TeamColour)
+            {
+                teamPanels.Add(panel);
+            }
+        }
+        meter = Find("ResourceMeter")?.GetComponent<PipMeter>();
         OnAttach();
     }
 
@@ -87,43 +72,22 @@ public abstract class ScreenView
     private void RefreshHeader()
     {
         bool inGame = GameActions.InGame;
-        SetText("ActiveTeamText", !inGame ? "NOT CONNECTED" : GameActions.IsBlue ? "BLUE  /  DEFENDER" : "RED  /  ATTACKER");
+        bool red = inGame && !GameActions.IsBlue;
+        SetText("ActiveTeamText", red ? "Red" : "Blue");
         long? left = inGame ? GameActions.PhaseSecondsLeft : null;
-        SetText("PhaseTimeRemainingText", left == null ? "--:--" : Clock(left.Value));
-        SetText("CreditsText", !inGame ? "" : (GameActions.IsBlue ? "CREDITS   " : "ENERGY   ") + GameActions.MyResource);
-        string current = (GameActions.Phase ?? "").ToUpperInvariant();
-        int currentIndex = Array.IndexOf(Phases, current);
-        for (int i = 0; i < Phases.Length; i++)
+        SetText("PhaseTimeRemainingText", left == null ? "" : Clock(left.Value));
+        SetText("CreditsText", inGame ? GameActions.MyResource + (red ? " energy" : " credits") : "");
+        if (meter != null && inGame)
         {
-            string phase = Phases[i];
-            bool active = i == currentIndex;
-            SetTextColour("PhaseLabel_" + phase, active ? HeaderActive : Muted);
-            SetTextColour("BottomNavLabel_" + phase, active ? Accent : Muted);
-            SetTextColour("BottomNavIcon_" + phase, active ? Accent : Muted);
-            SetImageColour("PhaseProgress_" + phase, i <= currentIndex ? Accent : ProgressOff);
+            meter.Set(GameActions.MyResource, GameActions.MyResourceMax);
         }
-    }
-
-    private static readonly Color HeaderActive = new Color(0.918f, 0.949f, 0.984f, 1f);
-    private static readonly Color Muted = new Color(0.569f, 0.647f, 0.737f, 1f);
-    private static readonly Color Accent = new Color(0.224f, 0.655f, 1f, 1f);
-    private static readonly Color ProgressOff = new Color(0.149f, 0.220f, 0.298f, 1f);
-
-    private void SetTextColour(string name, Color colour)
-    {
-        TMP_Text text = Find(name)?.GetComponent<TMP_Text>();
-        if (text != null)
+        Color team = red ? Red : Blue;
+        foreach (CutPanel panel in teamPanels)
         {
-            text.color = colour;
-        }
-    }
-
-    private void SetImageColour(string name, Color colour)
-    {
-        Image image = Find(name)?.GetComponent<Image>();
-        if (image != null)
-        {
-            image.color = colour;
+            if (panel.color != team)
+            {
+                panel.color = team;
+            }
         }
     }
 
@@ -186,6 +150,22 @@ public abstract class ScreenView
         }
     }
 
+    protected static string Count(int number, string thing)
+    {
+        return number + " " + thing + (number == 1 ? "" : "s");
+    }
+
+    protected static string PositionOf(JObject item)
+    {
+        JObject position = item?["position"] as JObject;
+        if (position == null)
+        {
+            return "Position unknown";
+        }
+        return string.Format(CultureInfo.InvariantCulture, "Position {0:0.00}, {1:0.00}, {2:0.00} m",
+            position.Value<float?>("x") ?? 0f, position.Value<float?>("y") ?? 0f, position.Value<float?>("z") ?? 0f);
+    }
+
     protected static string Clock(long seconds)
     {
         return seconds / 60 + ":" + (seconds % 60).ToString("00");
@@ -198,18 +178,18 @@ public abstract class ScreenView
 
     protected static string NameOf(string deviceId)
     {
-        return Upper(GameActions.DeviceName(deviceId));
+        return GameActions.DeviceName(deviceId);
     }
 
     protected static string CardName(string card)
     {
         switch (card)
         {
-            case "drone_swarm": return "DRONE SWARM";
-            case "sapper": return "SAPPER BOT";
-            case "spy": return "SPY";
-            case "artillery": return "ARTILLERY";
-            case "scout_drone": return "SCOUT DRONE";
+            case "drone_swarm": return "Drone swarm";
+            case "sapper": return "Sapper bot";
+            case "spy": return "Spy";
+            case "artillery": return "Artillery";
+            case "scout_drone": return "Scout drone";
             default: return Upper(card);
         }
     }
@@ -218,11 +198,11 @@ public abstract class ScreenView
     {
         switch (weakness)
         {
-            case "factory_login": return "FACTORY LOGIN";
-            case "plain_http": return "PLAIN HTTP";
-            case "old_version": return "OLD VERSION";
-            case "no_auth": return "NO AUTH";
-            default: return Upper(weakness).Replace("_", " ");
+            case "factory_login": return "a factory login";
+            case "plain_http": return "plain HTTP";
+            case "old_version": return "an old version";
+            case "no_auth": return "no login";
+            default: return (weakness ?? "").Replace("_", " ");
         }
     }
 }

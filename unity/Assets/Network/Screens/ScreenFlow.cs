@@ -39,7 +39,6 @@ public class ScreenFlow : MonoBehaviour
     [SerializeField] private GameObject victoryScreen;
     [SerializeField] private GameObject defeatScreen;
     [SerializeField] private GameObject lobbyScreen;
-    [SerializeField] private bool arMode = true;
 
     private readonly Dictionary<string, ScreenView> views = new Dictionary<string, ScreenView>();
     private readonly List<TimelineEntry> timeline = new List<TimelineEntry>();
@@ -97,7 +96,7 @@ public class ScreenFlow : MonoBehaviour
         GameObject instance = Instantiate(prefab, transform);
         instance.name = prefab.name;
         instance.SetActive(false);
-        view.Attach(instance, this, arMode);
+        view.Attach(instance, this);
         views[key] = view;
     }
 

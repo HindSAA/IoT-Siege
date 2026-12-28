@@ -17,10 +17,10 @@ public class BuildView : ScreenView
 
     private static readonly Dictionary<string, string> Titles = new Dictionary<string, string>
     {
-        { "router", "ROUTER" },
-        { "camera", "IP CAMERA" },
-        { "plug", "SMART PLUG" },
-        { "speaker", "SMART SPEAKER" },
+        { "router", "Router" },
+        { "camera", "Camera" },
+        { "plug", "Plug" },
+        { "speaker", "Speaker" },
     };
 
     private static readonly Dictionary<string, string> Protections = new Dictionary<string, string>
@@ -33,10 +33,10 @@ public class BuildView : ScreenView
 
     private static readonly Dictionary<string, string> ProtectionTitles = new Dictionary<string, string>
     {
-        { "password_changed", "CHANGE PASSWORD" },
-        { "telnet_off", "TURN OFF TELNET" },
-        { "firmware_updated", "UPDATE FIRMWARE" },
-        { "stream_auth", "STREAM PASSWORD" },
+        { "password_changed", "Password" },
+        { "telnet_off", "No Telnet" },
+        { "firmware_updated", "Firmware" },
+        { "stream_auth", "Stream" },
     };
 
     protected override string[] ExpectedNames => new[] { "RouterCardButton", "IPCameraCardButton", "SmartPlugCardButton", "SmartSpeakerCardButton", "PlacedDeviceCountText", "PlaceDeviceButton", "PlaceDeviceButtonLabel", "BuildHintText", "PasswordButton", "TelnetOffButton", "FirmwareButton", "StreamPasswordButton", "EndBuildButton", "EndBuildButtonLabel" };
@@ -90,25 +90,21 @@ public class BuildView : ScreenView
             JObject dev = GameActions.FindDevice(card.Value);
             bool isPlaced = dev != null && GameActions.IsPlaced(dev);
             bool selected = Flow.SelectedDeviceId == card.Value;
-            SetText(card.Key + "TitleText", (selected ? "> " : "") + Titles[card.Value]);
-            SetText(card.Key + "SubtitleText", NameOf(card.Value));
-            SetText(card.Key + "CostText", isPlaced ? "PLACED" : "NOT PLACED");
+            SetText(card.Key + "TitleText", Titles[card.Value]);
+            SetText(card.Key + "CostText", isPlaced ? "Placed" : "Not placed");
             SetActive(card.Key + "SelectedBadge", selected);
-            SetActive(card.Key + "SelectedBadgeText", selected);
         }
         JObject chosen = GameActions.FindDevice(Flow.SelectedDeviceId);
         bool chosenPlaced = chosen != null && GameActions.IsPlaced(chosen);
-        SetText("PlacedDeviceCountText", "DEVICES PLACED   " + placed + " / " + GameActions.DeviceIds.Length);
-        SetText("BuildPromptText", AllPlaced() ? "ALL DEVICES PLACED" : "DEPLOY YOUR DEFENSE");
-        SetText("BuildHintText", AllPlaced()
-            ? "Pick a device and protect it, then end the build. Tap a device twice to inspect it."
-            : "Selected: " + NameOf(Flow.SelectedDeviceId) + ". Tap the floor in AR or press Place. Tap a device twice to inspect it.");
-        SetText("PlaceDeviceButtonLabel", chosenPlaced ? Titles[Flow.SelectedDeviceId] + " PLACED" : "PLACE " + Titles[Flow.SelectedDeviceId]);
+        string title = Titles[Flow.SelectedDeviceId];
+        SetText("PlacedDeviceCountText", placed + " of " + GameActions.DeviceIds.Length + " placed");
+        SetText("BuildPromptText", AllPlaced() ? "Protect your devices" : chosenPlaced ? "Pick the next device" : "Place your " + title.ToLowerInvariant());
+        SetText("BuildHintText", chosenPlaced ? "Tap its card again for details" : "Tap the floor or press Place");
+        SetText("PlaceDeviceButtonLabel", chosenPlaced ? title + " placed" : "Place " + title.ToLowerInvariant());
         SetInteractable("PlaceDeviceButton", chosen != null && !chosenPlaced);
         int left = GameActions.DeviceIds.Length - placed;
-        SetText("EndBuildButtonLabel", left == 0 ? "END BUILD" : "END BUILD  /  " + left + " TO PLACE");
+        SetText("EndBuildButtonLabel", left == 0 ? "Finish" : left + " to place");
         SetInteractable("EndBuildButton", AllPlaced());
-        SetText("ProtectionOptionsTitleText", "PROTECT " + NameOf(Flow.SelectedDeviceId) + "  /  CREDITS " + GameActions.MyResource);
         foreach (KeyValuePair<string, string> button in Protections)
         {
             string protection = button.Value;
@@ -116,10 +112,8 @@ public class BuildView : ScreenView
             bool possible = chosen != null && GameActions.CanBuy(chosen, protection);
             int cost = GameActions.ProtectionCost(protection);
             SetActive(button.Key, done || possible);
-            SetActive(button.Key + "Label", done || possible);
-            SetActive(button.Key + "CostText", done || possible);
             SetText(button.Key + "Label", ProtectionTitles[protection]);
-            SetText(button.Key + "CostText", done ? "DONE" : cost + " CR");
+            SetText(button.Key + "CostText", done ? "Done" : Count(cost, "credit"));
             SetInteractable(button.Key, possible && GameActions.CanAfford(cost));
         }
     }
@@ -160,21 +154,16 @@ public class HideView : ScreenView
 
     protected override void OnRefresh()
     {
-        SetActive("ClockRecognitionConfidenceText", false);
-        SetActive("PlantRecognitionConfidenceText", false);
-        SetActive("BookRecognitionConfidenceText", false);
-        SetText("HideInstructionText", "Pick a device (tap the box below), pick an object, confirm. HQ always stays visible.");
+        SetText("HideInstructionText", selectedSpot == null ? "Pick a hiding spot" : "Hide it here?");
         foreach (KeyValuePair<string, string> spot in Spots)
         {
             JObject holder = GameActions.Devices.FirstOrDefault(dev => GameActions.HiddenIn(dev) == spot.Value);
-            string status = holder == null ? "EMPTY" : "HOLDS " + NameOf((string)holder["id"]);
-            SetText(spot.Key + "DescriptionText", (selectedSpot == spot.Value ? "SELECTED  /  " : "") + status);
+            SetText(spot.Key + "DescriptionText", holder == null ? "Empty" : NameOf((string)holder["id"]));
+            SetActive(spot.Key + "SelectedBadge", selectedSpot == spot.Value);
         }
         string device = NameOf(Flow.HideDeviceId);
-        SetText("SelectedSpotText", selectedSpot == null
-            ? "DEVICE: " + device + "  (TAP TO CHANGE)"
-            : "HIDE " + device + " IN THE " + Upper(selectedSpot));
-        SetText("ConfirmHidingSpotButtonLabel", selectedSpot == null ? "START THE MATCH" : "CONFIRM HIDING SPOT");
+        SetText("SelectedSpotText", "Hiding: " + device + ". Tap to change");
+        SetText("ConfirmHidingSpotButtonLabel", selectedSpot == null ? "Start the match" : "Hide " + device);
     }
 }
 
@@ -215,25 +204,19 @@ public class ReconView : ScreenView
         int hidden = GameActions.Ghosts.Count();
         int cost = GameActions.CardCost("scout_drone");
         bool afford = GameActions.CanAfford(cost);
-        SetText("RequestReconButtonLabel", "SCOUT DRONE  /  " + cost + " ENERGY");
+        SetText("RequestReconButtonLabel", found == 0 && hidden == 0 ? "Send scout drone" : "Scout again");
+        SetText("RequestReconButtonCostText", cost.ToString());
         SetInteractable("RequestReconButton", afford);
-        SetText("ScanStateText", found == 0 ? "NO SCAN YET  /  SEND THE SCOUT DRONE" : "SCAN DONE  /  " + found + " DEVICES FOUND");
-        SetText("DroneStateText", afford ? "SCOUT DRONE  /  READY" : "SCOUT DRONE  /  NEED " + cost + " ENERGY");
-        SetText("RadarTargetLabel", hidden > 0 ? hidden + " HIDDEN" : found > 0 ? found + " FOUND" : "NO SIGNAL");
-        SetText("RevealedTargetsText", "HIDDEN DEVICES   " + hidden);
-        if (hidden > 0)
-        {
-            SetText("RevealedTargetNameText", "UNKNOWN DEVICE  /  HIDDEN IN AN OBJECT");
-            SetText("RevealedTargetRiskText", "TAP REVEAL  /  " + GameActions.TapRevealCost);
-        }
-        else
-        {
-            JObject target = RiskiestDevice();
-            SetText("RevealedTargetNameText", target == null ? "NO TARGET YET" : NameOf((string)target["id"]) + "  /  TAP TO INSPECT");
-            SetText("RevealedTargetRiskText", target == null ? "" : Risk(target));
-        }
-        long? left = GameActions.PhaseSecondsLeft;
-        SetText("ResultTimeRemainingText", left == null ? "ATTACKS UNLOCK IN BATTLE" : "RECON ENDS  " + Clock(left.Value));
+        SetText("ScanStateText", found + hidden == 0 ? "Find Blue's devices" : Count(found + hidden, "device") + " found");
+        SetText("DroneStateText", !afford ? "The drone needs " + cost + " energy"
+            : found + hidden == 0 ? "Send the scout drone first" : "Attacks unlock in battle");
+        SetText("RevealedTargetsText", hidden == 0 ? "" : hidden + " hidden");
+        JObject ghost = GameActions.Ghosts.FirstOrDefault();
+        JObject target = ghost == null ? RiskiestDevice() : null;
+        SetInteractable("ReconTargetRow", ghost != null ? GameActions.CanAfford(GameActions.TapRevealCost) : target != null);
+        SetText("RevealedTargetNameText", ghost != null ? "Hidden device" : target != null ? NameOf((string)target["id"]) : "No target yet");
+        SetText("RevealedTargetRiskText", ghost != null ? "Reveal (" + GameActions.TapRevealCost + ")" : target != null ? Risk(target) : "");
+        SetText("RevealedTargetCoordinatesText", ghost != null || target != null ? PositionOf(ghost ?? target) : "Scout to get its position");
     }
 
     private static string Risk(JObject dev)
@@ -241,9 +224,9 @@ public class ReconView : ScreenView
         IEnumerable<JObject> open = GameActions.OpenPorts(dev).ToList();
         if (open.Any(port => (string)port["risk"] == "red"))
         {
-            return "EXPOSED";
+            return "Exposed";
         }
-        return open.Any(port => (string)port["risk"] == "amber") ? "REVIEW" : "SAFE";
+        return open.Any(port => (string)port["risk"] == "amber") ? "Weak" : "Safe";
     }
 }
 
@@ -266,7 +249,7 @@ public class AttackView : ScreenView
 
     private string selectedCard;
 
-    protected override string[] ExpectedNames => new[] { "SpyCardButton", "ArtilleryCardButton", "DroneSwarmCardButton", "SapperBotCardButton", "SelectedTargetPanel", "SelectedTargetText", "ConfirmAttackButton", "ConfirmAttackButtonLabel", "AttackCreditSummaryText" };
+    protected override string[] ExpectedNames => new[] { "SpyCardButton", "ArtilleryCardButton", "DroneSwarmCardButton", "SapperBotCardButton", "SelectedTargetPanel", "SelectedTargetText", "ConfirmAttackButton", "ConfirmAttackButtonLabel" };
 
     protected override void OnAttach()
     {
@@ -291,44 +274,36 @@ public class AttackView : ScreenView
         Flow.EnsureTarget();
         JObject port = Flow.TargetPortObject();
         List<string> usable = port == null ? new List<string>() : GameActions.UsableCards(port).ToList();
-        SetText("SelectedTargetLabel", "TARGET  /  TAP TO CHANGE");
+        SetText("AttackPromptText", port == null ? "No target yet" : selectedCard == null ? "Choose a card" : "Ready to launch");
         SetText("SelectedTargetText", port == null
-            ? "NO TARGET  /  SCOUT FIRST"
-            : NameOf(Flow.TargetDeviceId) + "  /  PORT " + Flow.TargetPort + " " + Upper((string)port["service"]));
+            ? "Reveal a device first"
+            : NameOf(Flow.TargetDeviceId) + ", port " + Flow.TargetPort + " " + (string)port["service"]);
+        SetText("SelectedTargetCoordinatesText", port == null ? "" : PositionOf(GameActions.FindDevice(Flow.TargetDeviceId)));
         foreach (KeyValuePair<string, string> card in Cards)
         {
             string name = card.Value;
             int cost = GameActions.CardCost(name);
             bool fits = usable.Contains(name);
             bool afford = GameActions.CanAfford(cost);
-            string state = selectedCard == name ? "SELECTED" : !fits ? "NOT ON THIS TARGET" : !afford ? "NEED ENERGY" : "AVAILABLE";
-            SetText(card.Key + "TitleText", CardName(name));
-            if (Needs.TryGetValue(name, out string need))
-            {
-                SetText(card.Key + "TypeText", "NEEDS " + WeaknessName(need));
-                SetText(card.Key + "RequirementText", fits ? "The target has this weakness" : "The target does not have " + WeaknessName(need).ToLowerInvariant());
-            }
-            else
-            {
-                SetText(card.Key + "TypeText", "DAMAGES HEALTH");
-                SetText(card.Key + "RequirementText", fits ? "Hits any open port, no weakness needed" : "Needs an open port on the target");
-            }
-            SetText(card.Key + "CostText", cost + " ENERGY");
-            SetText(card.Key + "AvailabilityBadgeText", state);
+            SetText(card.Key + "CostText", cost.ToString());
+            SetText(card.Key + "AvailabilityBadgeText", !fits ? "Not here" : !afford ? "Need " + cost : "Ready");
+            SetActive(card.Key + "SelectedBadge", selectedCard == name);
+            SetActive(card.Key + "Shade", !fits || !afford);
         }
-        bool sapperFits = usable.Contains("sapper");
-        SetText("SapperLockBadgeText", selectedCard == "sapper" ? "SELECTED" : sapperFits ? "AVAILABLE" : "LOCKED");
-        SetText("SapperUnlockRequirementText", sapperFits ? "" : "Needs an old version on the target");
-        SetText("AttackCreditSummaryText", "ENERGY   " + GameActions.MyResource + " / " + GameActions.MyResourceMax);
-        bool ready = selectedCard != null && usable.Contains(selectedCard) && GameActions.CanAfford(GameActions.CardCost(selectedCard));
-        SetText("ConfirmAttackButtonLabel", selectedCard == null ? "SELECT A CARD" : "LAUNCH " + CardName(selectedCard) + "  /  " + GameActions.CardCost(selectedCard));
+        bool selectedFits = selectedCard != null && usable.Contains(selectedCard);
+        SetText("AttackHintText", selectedCard == null ? "Bright cards work on this target"
+            : selectedFits ? CardName(selectedCard) + " will work here"
+            : Needs.TryGetValue(selectedCard, out string need) ? CardName(selectedCard) + " needs " + WeaknessName(need)
+            : CardName(selectedCard) + " needs an open port");
+        bool ready = selectedFits && GameActions.CanAfford(GameActions.CardCost(selectedCard));
+        SetText("ConfirmAttackButtonLabel", selectedCard == null ? "Choose a card" : "Launch " + CardName(selectedCard).ToLowerInvariant());
         SetInteractable("ConfirmAttackButton", ready);
     }
 }
 
 public class DefenceView : ScreenView
 {
-    protected override string[] ExpectedNames => new[] { "DeviceHealthText", "IncomingAttackText", "IncomingAttackTimerText", "LockGateButton", "LockGateButtonLabel", "LockGateButtonCostText", "RepairFirewallButton", "RepairRouterButton", "RepairCameraButton", "TurnTimeRemainingText" };
+    protected override string[] ExpectedNames => new[] { "DeviceHealthText", "IncomingAttackText", "IncomingAttackTimerText", "LockGateButton", "LockGateButtonLabel", "LockGateButtonCostText", "RepairFirewallButton", "RepairRouterButton", "RepairCameraButton" };
 
     private JObject Urgent()
     {
@@ -397,53 +372,42 @@ public class DefenceView : ScreenView
     {
         JObject hq = GameActions.FindDevice("router");
         int captured = GameActions.Devices.Count(GameActions.IsCaptured);
-        int hidden = GameActions.Devices.Count(dev => GameActions.HiddenIn(dev) != null);
         int online = GameActions.Devices.Count(GameActions.IsOnline);
-        SetText("DeviceHealthTitleText", "HQ  /  DEVICE HEALTH");
-        SetText("DeviceHealthText", "HQ INTEGRITY   " + (hq == null ? 0 : (int)hq["health"]) + "%" + (captured > 0 ? "  /  " + captured + " CAPTURED" : ""));
-        SetText("FirewallTitleText", "NETWORK STATUS");
-        SetText("FirewallStateText", online + " ONLINE  /  " + captured + " CAPTURED  /  " + hidden + " HIDDEN");
-        SetText("FirewallRepairCostText", "");
+        SetText("DeviceHealthText", "HQ health " + (hq == null ? 0 : (int)hq["health"]) + "%");
+        SetText("FirewallStateText", online + " online, " + captured + " captured");
         JObject attack = Urgent();
         string target = attack == null ? null : NameOf((string)attack["device_id"]);
-        long landsIn = attack == null ? 0 : GameActions.AttackSecondsLeft(attack);
-        SetText("IncomingAttackText", attack == null
-            ? (Battle ? "NO INCOMING ATTACK" : "RED IS SCOUTING")
-            : "INCOMING  /  " + CardName((string)attack["card"]) + "  ->  " + target + "  PORT " + attack["port"]);
-        SetText("IncomingAttackTimerText", attack != null ? "IMPACT IN  " + Clock(landsIn) : "STAY READY");
+        SetActive("IncomingAttackPanel", attack != null);
+        SetActive("DefencePromptText", attack == null);
+        SetText("DefencePromptText", Battle ? "All quiet. Stay ready" : "Red is looking for you");
+        if (attack != null)
+        {
+            SetText("IncomingAttackText", CardName((string)attack["card"]) + " incoming\n" + target + ", port " + attack["port"]);
+            SetText("IncomingAttackTimerText", GameActions.AttackSecondsLeft(attack).ToString());
+        }
         int lockCost = GameActions.DefenceCost("lock_gate");
         bool canLock = Battle && attack != null && GameActions.CanAfford(lockCost);
-        SetText("LockGateButtonLabel", attack == null ? "LOCK GATE  /  NO ATTACK"
-            : !Battle ? "LOCK GATE  /  IN BATTLE"
-            : !GameActions.CanAfford(lockCost) ? "LOCK GATE " + attack["port"] + "  /  NEED " + lockCost + " CR"
-            : "LOCK GATE " + attack["port"] + "  /  " + target);
-        SetText("LockGateButtonCostText", lockCost + " CR");
+        SetText("LockGateButtonLabel", !Battle ? "Battle starts soon"
+            : attack == null ? "No attack to stop"
+            : !GameActions.CanAfford(lockCost) ? "Need " + lockCost + " credits"
+            : "Lock gate " + attack["port"]);
+        SetText("LockGateButtonCostText", lockCost.ToString());
         SetInteractable("LockGateButton", canLock);
-        SetText("DefenseOptionsTitleText", "MORE DEFENCES");
         string counter = attack == null ? null : Counter((string)attack["card"], (string)attack["device_id"]);
-        string counterTitle = counter == "change_guards" ? "CHANGE GUARDS" : counter == "rebuild_walls" ? "REBUILD WALLS" : "NO QUICK FIX";
-        string counterDetail = attack == null ? "Fixes the weakness the attack uses"
-            : counter == "change_guards" ? "New password on " + target + ", stops the next drone swarms"
-            : counter == "rebuild_walls" ? "Update " + target + "'s firmware, stops the next sappers"
-            : "Only Lock gate stops this one";
-        Option("RepairFirewallButton", counterTitle, counterDetail, counter == null ? 0 : GameActions.DefenceCost(counter), counter != null, attack == null ? "NO ATTACK" : "USE LOCK GATE");
-        Option("RepairRouterButton", "QUARANTINE", attack == null ? "Cut a device off the network for a while" : "Cut " + target + " off for a while, no new attacks on it", GameActions.DefenceCost("quarantine"), attack != null);
-        JObject lost = Captured();
-        Option("RepairCameraButton", lost == null ? "REBUILD" : "REBUILD " + NameOf((string)lost["id"]),
-            lost == null ? "Takes back a captured device" : "Take " + NameOf((string)lost["id"]) + " back from Red", GameActions.DefenceCost("rebuild"), lost != null, "NOTHING CAPTURED");
-        SetText("TurnTimeRemainingText", !Battle
-            ? "BATTLE STARTS IN  " + Clock(GameActions.PhaseSecondsLeft ?? 0)
-            : "BATTLE ENDS IN  " + Clock(GameActions.PhaseSecondsLeft ?? 0));
+        Option("RepairFirewallButton", counter == "rebuild_walls" ? "Firmware" : "Password", GameActions.DefenceCost(counter ?? "change_guards"), counter != null, attack == null ? "No attack" : "Lock the gate");
+        Option("RepairRouterButton", "Quarantine", GameActions.DefenceCost("quarantine"), attack != null);
+        Option("RepairCameraButton", "Rebuild", GameActions.DefenceCost("rebuild"), Captured() != null, "Nothing lost");
     }
 
-    private void Option(string button, string title, string detail, int cost, bool possible, string impossible = "NO ATTACK")
+    private void Option(string button, string title, int cost, bool possible, string impossible = "No attack")
     {
         bool afford = GameActions.CanAfford(cost);
+        bool ready = Battle && possible && afford;
         SetText(button + "TitleText", title);
-        SetText(button + "DetailText", detail);
-        SetText(button + "CostChipText", cost > 0 ? cost + " CR" : "");
-        SetText(button + "StatusText", !Battle ? "UNLOCKS IN BATTLE" : !possible ? impossible : !afford ? "NOT ENOUGH CREDITS" : "READY");
-        SetInteractable(button, Battle && possible && afford);
+        SetText(button + "CostChipText", cost.ToString());
+        SetText(button + "StatusText", !Battle ? "In battle" : !possible ? impossible : !afford ? "Need " + cost : "Ready");
+        SetActive(button + "Shade", !ready);
+        SetInteractable(button, ready);
     }
 }
 
@@ -460,14 +424,12 @@ public class InspectorView : ScreenView
     }
 
     private static readonly string[] ProtectionOrder = { "password_changed", "telnet_off", "firmware_updated", "stream_auth" };
-    private static readonly string[] ProtectionLabels = { "PASSWORD", "TELNET OFF", "FIRMWARE", "STREAM PASS" };
+    private static readonly string[] ProtectionLabels = { "Password", "No Telnet", "Firmware", "Stream" };
 
     private readonly List<GameObject> buttons = new List<GameObject>();
     private readonly List<Repair> shown = new List<Repair>();
     private Vector2 singlePosition;
     private Vector2 singleSize;
-    private Vector2 labelPosition;
-    private Vector2 labelSize;
     private bool gridLayout;
 
     protected override void OnAttach()
@@ -479,16 +441,10 @@ public class InspectorView : ScreenView
             return;
         }
         RectTransform rect = original.GetComponent<RectTransform>();
-        RectTransform label = LabelOf(original)?.GetComponent<RectTransform>();
         if (rect != null)
         {
             singlePosition = rect.anchoredPosition;
             singleSize = rect.sizeDelta;
-        }
-        if (label != null)
-        {
-            labelPosition = label.anchoredPosition;
-            labelSize = label.sizeDelta;
         }
         buttons.Add(original);
         for (int i = 1; i < ProtectionOrder.Length; i++)
@@ -551,14 +507,14 @@ public class InspectorView : ScreenView
         {
             if (GameActions.IsCaptured(dev))
             {
-                repairs.Add(new Repair { Label = "REBUILD", Cost = GameActions.DefenceCost("rebuild"), Run = () => GameActions.Defend("rebuild", id) });
+                repairs.Add(new Repair { Label = "Rebuild", Cost = GameActions.DefenceCost("rebuild"), Run = () => GameActions.Defend("rebuild", id) });
                 return repairs;
             }
             JObject worst = open.OrderByDescending(port => (string)port["risk"] == "red" ? 2 : (string)port["risk"] == "amber" ? 1 : 0).FirstOrDefault();
             if (worst != null)
             {
                 int number = (int)worst["port"];
-                repairs.Add(new Repair { Label = "LOCK GATE " + number, Cost = GameActions.DefenceCost("lock_gate"), Run = () => GameActions.Defend("lock_gate", id, number) });
+                repairs.Add(new Repair { Label = "Lock gate " + number, Cost = GameActions.DefenceCost("lock_gate"), Run = () => GameActions.Defend("lock_gate", id, number) });
             }
         }
         return repairs;
@@ -571,36 +527,19 @@ public class InspectorView : ScreenView
             return;
         }
         gridLayout = grid;
-        float width = (singleSize.x - 10f) / 2f;
-        float height = 30f;
+        const float gap = 8f;
+        float width = (singleSize.x - gap) / 2f;
         for (int i = 0; i < buttons.Count; i++)
         {
             RectTransform rect = buttons[i].GetComponent<RectTransform>();
-            RectTransform label = LabelOf(buttons[i])?.GetComponent<RectTransform>();
             if (rect == null)
             {
                 continue;
             }
-            if (grid)
-            {
-                rect.anchoredPosition = new Vector2(singlePosition.x + (i % 2) * (width + 10f), singlePosition.y + 29f - (i / 2) * (height + 4f));
-                rect.sizeDelta = new Vector2(width, height);
-                if (label != null)
-                {
-                    label.anchoredPosition = new Vector2(5f, -(height - labelSize.y) / 2f);
-                    label.sizeDelta = new Vector2(width - 10f, labelSize.y);
-                }
-            }
-            else
-            {
-                rect.anchoredPosition = singlePosition;
-                rect.sizeDelta = singleSize;
-                if (label != null)
-                {
-                    label.anchoredPosition = labelPosition;
-                    label.sizeDelta = labelSize;
-                }
-            }
+            rect.sizeDelta = grid ? new Vector2(width, singleSize.y) : singleSize;
+            rect.anchoredPosition = grid
+                ? singlePosition + new Vector2(i % 2 * (width + gap), -(i / 2) * (singleSize.y + gap))
+                : singlePosition;
         }
     }
 
@@ -613,37 +552,26 @@ public class InspectorView : ScreenView
         }
         List<JObject> ports = GameActions.Ports(dev).ToList();
         List<JObject> open = ports.Where(GameActions.IsOpen).ToList();
-        SetText("InspectorSectionLabel", "DEVICE INSPECTOR  /  " + Upper((string)dev["id"]));
-        SetText("DeviceNameText", Upper((string)dev["name"]));
-        string status = GameActions.IsCaptured(dev) ? "CAPTURED BY RED" : GameActions.IsOnline(dev) ? "ONLINE" : Upper((string)dev["status"]);
-        SetText("DeviceAddressText", dev["ip"] + "  /  " + status);
-        string risk = GameActions.IsCaptured(dev) ? "CAPTURED  /  REBUILD IT"
-            : open.Any(port => (string)port["risk"] == "red") ? "EXPOSED  /  FIX NOW"
-            : open.Any(port => (string)port["risk"] == "amber") ? "REVIEW  /  WEAK SPOT"
-            : "SAFE  /  NO OPEN WEAKNESS";
-        SetText("RiskStateText", risk);
-        SetText("PortsListText", string.Join("  /  ", ports.Select(port => port["port"] + (GameActions.IsOpen(port) ? "" : " CLOSED"))));
-        SetText("ServicesListText", string.Join("  /  ", ports.Select(port => Upper((string)port["service"]))));
-        List<string> versions = ports.Where(port => !GameActions.IsNull(port["version"])).Select(port => (string)port["version"]).ToList();
-        SetText("VersionsListText", versions.Count == 0 ? "UNKNOWN" : string.Join("  /  ", versions));
+        SetText("DeviceNameText", (string)dev["name"]);
+        string status = GameActions.IsCaptured(dev) ? "captured by Red" : (string)dev["status"];
+        SetText("DeviceAddressText", dev["ip"] + ", " + status);
+        SetText("DeviceWorldPositionText", PositionOf(dev));
+        SetText("RiskStateText", GameActions.IsCaptured(dev) ? (GameActions.IsBlue ? "Captured. Rebuild it" : "You captured it")
+            : open.Any(port => (string)port["risk"] == "red") ? (GameActions.IsBlue ? "Exposed. Fix this now" : "Exposed. Easy target")
+            : open.Any(port => (string)port["risk"] == "amber") ? "Has a weak spot"
+            : "Safe");
+        SetText("PortsListText", string.Join("\n", ports.Select(port => port["port"].ToString())));
+        SetText("ServicesListText", string.Join("\n", ports.Select(port => Upper((string)port["service"]))));
+        SetText("VersionsListText", string.Join("\n", ports.Select(port => !GameActions.IsOpen(port) ? "Locked"
+            : GameActions.IsNull(port["version"]) ? "Version unknown" : (string)port["version"])));
         List<string> cves = ports.SelectMany(port => (port["cves"] as JArray ?? new JArray()).Select(cve => (string)cve["id"])).ToList();
-        SetText("CVEListText", cves.Count == 0 ? "NONE FOUND" : string.Join("  /  ", cves));
-        SetText("InspectorResultNoteText", GameActions.IsBlue ? "Live data from the game server." : "What your scan revealed.");
+        SetText("CVEListText", cves.Count == 0 ? "No known bugs found" : "Known bugs: " + string.Join(", ", cves));
         shown.Clear();
         shown.AddRange(FindRepairs());
         bool build = GameActions.Phase == "build";
-        SetActive("RepairOptionsPanel", shown.Count > 0);
         SetActive("RepairOptionsTitleText", shown.Count > 0);
-        SetActive("RepairOptionsText", shown.Count > 0 && !build);
         Layout(build);
-        if (shown.Count > 0)
-        {
-            SetText("RepairOptionsTitleText", build ? "PROTECTIONS  /  TAP TO BUY" : "AVAILABLE ACTION");
-            if (!build)
-            {
-                SetText("RepairOptionsText", shown[0].Label + "  /  COST " + shown[0].Cost + " CREDITS");
-            }
-        }
+        SetText("RepairOptionsTitleText", build ? "Protect it" : "What you can do");
         for (int i = 0; i < buttons.Count; i++)
         {
             bool visible = i < shown.Count;
@@ -657,7 +585,7 @@ public class InspectorView : ScreenView
             }
             Repair repair = shown[i];
             TMP_Text label = LabelOf(buttons[i]);
-            string text = repair.Done ? repair.Label + "  /  DONE" : repair.Label + "  /  " + repair.Cost + " CR";
+            string text = repair.Label + (repair.Done ? " done" : " (" + repair.Cost + ")");
             if (label != null && label.text != text)
             {
                 label.text = text;
@@ -696,34 +624,26 @@ public class ResultView : ScreenView
         JObject hq = GameActions.FindDevice("router");
         int captured = GameActions.Devices.Count(GameActions.IsCaptured);
         int total = GameActions.DeviceIds.Length;
-        SetText(prefix + "TitleText", prefix == "Victory" ? Upper(winner) + " WINS" : (blueWon ? "BLUE HELD HQ" : "RED CAPTURED HQ"));
-        SetText(prefix + "ReasonText", blueWon ? "HQ held until the timer ended" : "HQ captured before the timer ended");
-        SetText(prefix + "SummaryText", Flow.Blocked + " attack(s) blocked, " + Flow.Landed + " landed, " + Flow.Revealed + " hidden device(s) found.");
-        SetText(prefix + "HqHealthValue", (hq == null ? 0 : (int)hq["health"]) + "%");
         bool red = !GameActions.IsBlue;
-        SetText(prefix + "DevicesLabel", red ? "DEVICES CAPTURED" : prefix == "Victory" ? "DEVICES SAFE" : "DEVICES LOST");
-        SetText(prefix + "DevicesValue", (red || prefix != "Victory" ? captured : total - captured) + " / " + total);
-        SetText(prefix + "CreditsLabel", GameActions.IsBlue ? "CREDITS" : "ENERGY");
+        SetText(prefix + "TitleText", prefix == "Victory" ? "You win!" : "You lost");
+        SetText(prefix + "ReasonText", (blueWon ? "The HQ held until time ran out. " : "Red captured the HQ before time ran out. ")
+            + Flow.Blocked + " blocked, " + Flow.Landed + " landed.");
+        SetText(prefix + "HqHealthValue", (hq == null ? 0 : (int)hq["health"]) + "%");
+        SetText(prefix + "DevicesLabel", red ? "Devices captured" : "Devices safe");
+        SetText(prefix + "DevicesValue", (red ? captured : total - captured) + " / " + total);
+        SetText(prefix + "CreditsLabel", red ? "Energy left" : "Credits left");
         SetText(prefix + "CreditsValue", GameActions.MyResource.ToString());
-        SetText(prefix + "ReportStatusText", "MATCH REPORT  /  AVAILABLE");
-        SetText("ReturnToRoomButtonLabel", "PLAY AGAIN");
     }
 }
 
 public class ReportView : ScreenView
 {
     private static readonly string[] Slots = { "BuildEvent", "ReconEvent", "FirewallEvent", "RescanEvent" };
-    private static readonly string[] DetailButtons = { "OpenBuildEventButton", "OpenReconEventButton", "OpenDefenseEventButton", "OpenRescanEventButton" };
-
     protected override string[] ExpectedNames => new[] { "WinnerText", "ScoreText", "DeviceCountText", "BuildEventTitleText", "ReturnToResultsButton" };
 
     protected override void OnAttach()
     {
         OnClick("ReturnToResultsButton", () => Flow.CloseReport());
-        foreach (string button in DetailButtons)
-        {
-            SetActive(button, false);
-        }
     }
 
     protected override void OnRefresh()
@@ -731,11 +651,9 @@ public class ReportView : ScreenView
         bool blueWon = GameActions.Winner == "blue";
         int captured = GameActions.Devices.Count(GameActions.IsCaptured);
         int total = GameActions.DeviceIds.Length;
-        SetText("ActiveTeamText", "MATCH REPORT");
-        SetText("WinnerText", "MATCH REPORT  /  " + (blueWon ? "BLUE HELD HQ" : "RED CAPTURED HQ"));
-        SetText("ScoreText", "BLOCKED " + Flow.Blocked + " : " + Flow.Landed + " LANDED");
-        SetText("DeviceCountText", "DEVICES SAFE  " + (total - captured) + " / " + total);
-        SetText("TimelineTitleText", "EVENT TIMELINE");
+        SetText("WinnerText", blueWon ? "Blue held the HQ" : "Red captured the HQ");
+        SetText("ScoreText", Flow.Blocked + " blocked, " + Flow.Landed + " landed");
+        SetText("DeviceCountText", (total - captured) + " of " + total + " devices safe");
         IReadOnlyList<ScreenFlow.TimelineEntry> timeline = Flow.Timeline;
         int start = System.Math.Max(0, timeline.Count - Slots.Length);
         for (int i = 0; i < Slots.Length; i++)
@@ -747,11 +665,10 @@ public class ReportView : ScreenView
             {
                 SetText(Slots[i] + "TimeText", Clock(timeline[index].Seconds));
                 SetText(Slots[i] + "TitleText", timeline[index].Title);
-                SetText(Slots[i] + "StatusText", timeline[index].Status);
             }
         }
-        SetText("ScanAndRescanResultsText", "DEFENCES " + Flow.Defences + "  /  REAL SCAN VERIFIED " + Flow.Verified + (Flow.NotVerified > 0 ? ", NOT " + Flow.NotVerified : "") + "  /  HIDDEN FOUND " + Flow.Revealed);
-        SetText("ReportDataDisclaimerText", "Recorded on this phone from the server's live events.");
+        SetText("ScanAndRescanResultsText", Count(Flow.Defences, "defence") + " used, " + Flow.Verified + " confirmed by a real scan"
+            + (Flow.NotVerified > 0 ? ", " + Flow.NotVerified + " not confirmed" : "") + ", " + Count(Flow.Revealed, "hidden device") + " found");
     }
 }
 
@@ -759,7 +676,7 @@ public class LobbyView : ScreenView
 {
     private const string UrlKey = "iot_siege_server_url";
 
-    private string status = "NOT CONNECTED";
+    private string status = "Ask the game host for your team code";
     private bool connecting;
 
     protected override string[] ExpectedNames => new[] { "ServerAddressInput", "MatchCodeInput", "ConnectButton", "ConnectButtonLabel", "ConnectStatusText", "LobbyStatusText", "OpponentStatusText", "ReadyButton", "ReadyButtonLabel" };
@@ -785,15 +702,11 @@ public class LobbyView : ScreenView
             secret.asteriskChar = '*';
             secret.ForceLabelUpdate();
         }
-        OnClick("ConnectButton", () =>
+        OnClick("ConnectButton", Connect);
+        OnClick("LeaveButton", () =>
         {
-            if (GameActions.InGame)
-            {
-                Client?.Disconnect();
-                status = "LEFT THE MATCH";
-                return;
-            }
-            Connect();
+            Client?.Disconnect();
+            status = "You left the match";
         });
         OnClick("ReadyButton", () =>
         {
@@ -807,18 +720,18 @@ public class LobbyView : ScreenView
             Client.Connected += role =>
             {
                 connecting = false;
-                status = "CONNECTED AS " + Upper(role);
+                status = "You are the " + role + " team";
             };
             Client.Disconnected += code =>
             {
                 connecting = false;
                 if (code == 1008)
                 {
-                    status = "REFUSED  /  WRONG CODE OR TEAM ALREADY IN";
+                    status = "Refused: wrong code, or that team already joined";
                 }
-                else if (!status.StartsWith("REFUSED") && status != "LEFT THE MATCH")
+                else if (!status.StartsWith("Refused") && status != "You left the match")
                 {
-                    status = "CONNECTION LOST OR SERVER UNREACHABLE";
+                    status = "Could not reach the server. Check the address";
                 }
             };
             Client.ErrorReceived += (requestId, code, message) =>
@@ -826,7 +739,7 @@ public class LobbyView : ScreenView
                 if (requestId == null && !GameActions.InGame)
                 {
                     connecting = false;
-                    status = "REFUSED  /  " + Upper(message ?? code);
+                    status = "Refused: " + (message ?? code);
                 }
             };
         }
@@ -838,34 +751,35 @@ public class LobbyView : ScreenView
         string code = (Input("MatchCodeInput")?.text ?? "").Trim();
         if (Client == null)
         {
-            status = "NO NETWORK CLIENT IN THE SCENE";
+            status = "No network client in the scene";
             return;
         }
         if (!url.StartsWith("ws://") && !url.StartsWith("wss://"))
         {
-            status = "ADDRESS MUST START WITH ws:// OR wss://";
+            status = "The address must start with ws:// or wss://";
             return;
         }
         if (code.Length == 0)
         {
-            status = "ENTER YOUR TEAM CODE";
+            status = "Enter your team code";
             return;
         }
         PlayerPrefs.SetString(UrlKey, url);
         PlayerPrefs.Save();
         connecting = true;
-        status = "CONNECTING...";
+        status = "Connecting...";
         _ = Client.Connect(url, code);
     }
 
     protected override void OnRefresh()
     {
         bool inGame = GameActions.InGame;
-        SetText("ScreenTitleText", "LOBBY");
-        SetText("LobbyConnectionTitleText", inGame ? "CONNECTED" : "CONNECT TO MATCH");
+        SetActive("ConnectForm", !inGame);
+        SetActive("ReadyForm", inGame);
+        SetText("LobbyConnectionTitleText", inGame ? "You're in" : "Join a match");
         SetText("ConnectStatusText", status);
-        SetText("ConnectButtonLabel", inGame ? "LEAVE" : connecting ? "CONNECTING..." : "CONNECT");
-        SetInteractable("ConnectButton", inGame || !connecting);
+        SetText("ConnectButtonLabel", connecting ? "Connecting..." : "Connect");
+        SetInteractable("ConnectButton", !connecting);
         TMP_InputField address = Input("ServerAddressInput");
         TMP_InputField code = Input("MatchCodeInput");
         if (address != null)
@@ -876,21 +790,17 @@ public class LobbyView : ScreenView
         {
             code.interactable = !inGame && !connecting;
         }
-        SetText("LobbyHelpText", "Each team has its own code. Ask the game host for yours.");
         if (!inGame)
         {
-            SetText("LobbyStatusText", "NOT CONNECTED");
-            SetText("OpponentStatusText", "ENTER THE ADDRESS AND YOUR CODE");
-            SetText("ReadyButtonLabel", "READY");
             SetInteractable("ReadyButton", false);
             return;
         }
         string other = GameActions.OtherRole;
         bool meReady = GameActions.IsReady(GameActions.Role);
-        string otherState = !GameActions.IsConnected(other) ? "NOT CONNECTED" : GameActions.IsReady(other) ? "READY" : "CONNECTED, NOT READY";
-        SetText("LobbyStatusText", meReady ? "YOU ARE READY  /  WAITING FOR " + Upper(other) : "PRESS READY WHEN YOU ARE SET");
-        SetText("OpponentStatusText", Upper(other) + " TEAM  /  " + otherState);
-        SetText("ReadyButtonLabel", meReady ? "WAITING FOR " + Upper(other) : "READY");
+        string otherState = !GameActions.IsConnected(other) ? "has not joined yet" : GameActions.IsReady(other) ? "is ready" : "is here, not ready yet";
+        SetText("LobbyStatusText", meReady ? "Waiting for the " + other + " team" : "Press Ready when you are set");
+        SetText("OpponentStatusText", "The " + other + " team " + otherState);
+        SetText("ReadyButtonLabel", meReady ? "Waiting..." : "Ready");
         SetInteractable("ReadyButton", GameActions.Phase == "lobby" && !meReady);
     }
 }
