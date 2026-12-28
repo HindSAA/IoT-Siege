@@ -10,29 +10,30 @@ public class DevicePlacer : MonoBehaviour
     [SerializeField] PlacementManager placement;      // the Placement object
     [SerializeField] string currentDeviceId = "camera";
     [SerializeField] float fallbackDistance = 2.5f;   // metres in front of the camera
+    [SerializeField] TMPro.TMP_Text selectedLabel;    // optional: shows "Placing: camera"
 
     static readonly List<ARRaycastHit> hits = new();
     const TrackableType Types =
         TrackableType.PlaneWithinPolygon | TrackableType.PlaneEstimated | TrackableType.FeaturePoint;
 
-    void Awake()
+    void Start()
     {
-        if (raycastManager == null) raycastManager = FindFirstObjectByType<ARRaycastManager>();
-        if (placement == null) placement = FindFirstObjectByType<PlacementManager>();
+        if (selectedLabel) selectedLabel.text = "Placing: " + currentDeviceId;
     }
 
-    public void SelectDevice(string id)
+    public void SetDevice(string id)
     {
-        if (id != "router" && id != "camera" && id != "plug" && id != "speaker")
-            throw new System.ArgumentException("Unknown IoT Siege device id: " + id, nameof(id));
         currentDeviceId = id;
+        if (selectedLabel) selectedLabel.text = "Placing: " + id;
     }
 
     void Update()
     {
-        if (!TryGetTap(out var screenPos) || raycastManager == null || placement == null || Camera.main == null) return;
+        if (!TryGetTap(out var screenPos)) return;
+        if (float.IsInfinity(screenPos.x) || float.IsInfinity(screenPos.y)) return;
         if (UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
+        if (ConnectForm.IsBlocked(screenPos)) return;   // tap on the network panel
 
         Vector3 worldPos;
         if (raycastManager.Raycast(screenPos, hits, Types))

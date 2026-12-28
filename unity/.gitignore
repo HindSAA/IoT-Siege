@@ -16,7 +16,7 @@ MemoryCaptures/
 # Editors
 .vscode/
 .idea/
-
+.utmp/
 # Build outputs
 *.apk
 *.aab

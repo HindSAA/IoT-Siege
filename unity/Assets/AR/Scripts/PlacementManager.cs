@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Threading.Tasks;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 public class PlacementManager : MonoBehaviour
@@ -18,100 +16,74 @@ public class PlacementManager : MonoBehaviour
     }
 
     [System.Serializable]
-    public class DevicePrefabBinding
-    {
-        public string deviceId;
-        public GameObject prefab;
-    }
+    public class DevicePrefabEntry { public string deviceId; public GameObject prefab; }
 
-    [SerializeField] Transform root;              // MarkerRoot (temporary empty object)
-    [SerializeField] GameObject devicePrefab;     // fallback for older scenes without model bindings
-    [SerializeField] List<DevicePrefabBinding> devicePrefabs = new();
-    [SerializeField] GameServerClient gameServer;
+    [SerializeField] Transform root;                      // MarkerRoot
+    [SerializeField] GameObject devicePrefab;             // fallback prefab
+    [SerializeField] DevicePrefabEntry[] devicePrefabs;   // one prefab per device id
+    [SerializeField] bool loadLocalCache = false;         // offline fallback only; the server state is the truth
+    [SerializeField, Range(0.2f, 2f)] float deviceScale = 0.5f;   // overall size of all devices
+    // id, local position (relative to root), local rot_y
+    public event System.Action<string, Vector3, float> DevicePlaced;
+
     readonly Dictionary<string, GameObject> placed = new();
     string FilePath => Path.Combine(Application.persistentDataPath, "state.json");
 
-    public event System.Action<JObject> ServerStateReceived;
-    public GameServerClient Server => gameServer;
-
-    void Awake()
+    GameObject PrefabFor(string id)
     {
-        if (root == null) root = transform;
-        if (gameServer == null) gameServer = GameServerClient.Instance != null
-            ? GameServerClient.Instance
-            : GameServerClient.GetOrCreate();
-        gameServer.Connected += OnServerConnected;
-        gameServer.StateReceived += OnServerStateReceived;
+        if (devicePrefabs != null)
+            foreach (var e in devicePrefabs)
+                if (e.deviceId == id && e.prefab != null) return e.prefab;
+        return devicePrefab;
     }
 
-    void OnDestroy()
-    {
-        if (gameServer == null) return;
-        gameServer.Connected -= OnServerConnected;
-        gameServer.StateReceived -= OnServerStateReceived;
-    }
+    public Transform GetDevice(string id) =>
+        placed.TryGetValue(id, out var go) && go != null ? go.transform : null;
 
-    public Task<bool> ConnectToGameServerAsync(string serverAddress, string matchCode)
-    {
-        if (gameServer == null) gameServer = GameServerClient.GetOrCreate();
-        return gameServer.ConnectAsync(serverAddress, matchCode);
-    }
-
+    // Called when the player places a device on this phone
     public void PlaceWorld(string id, Vector3 worldPos, float worldRotY)
     {
         Vector3 local = root.InverseTransformPoint(worldPos);
         float localRot = Mathf.DeltaAngle(root.eulerAngles.y, worldRotY);
         Spawn(id, local, localRot);
         Save();
-        if (gameServer != null && gameServer.Role == "blue")
-            _ = SendPlacement(id, local, localRot);
+        DevicePlaced?.Invoke(id, local, localRot);
     }
 
-    async Task SendPlacement(string id, Vector3 local, float localRot)
+    // Called when the server state says where a device is (no event, no save)
+    public void ApplyRemote(string id, Vector3 local, float rotY)
     {
-        try { await gameServer.SendPlacementAsync(id, local, localRot); }
-        catch (System.Exception e) { Debug.LogError("Could not share " + id + " placement with the game server: " + e.Message); }
-    }
-
-    void OnServerConnected(string role)
-    {
-        if (role != "blue") return;
-        foreach (var kv in placed)
+        if (placed.TryGetValue(id, out var go) && go != null)
         {
-            var t = kv.Value.transform;
-            _ = SendPlacement(kv.Key, t.localPosition, t.localEulerAngles.y);
+            go.transform.localPosition = local;
+            go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
+            go.transform.localScale = Vector3.one * deviceScale;
         }
+        else Spawn(id, local, rotY);
     }
 
-    void OnServerStateReceived(JObject state)
+    public void RemoveExcept(HashSet<string> keep)
     {
-        // The server filters this role-specific view: Red receives located devices after recon
-        // and ghost positions without device identities until a hidden device is revealed.
-        ServerStateReceived?.Invoke(state);
+        var remove = new List<string>();
+        foreach (var kv in placed)
+            if (!keep.Contains(kv.Key)) remove.Add(kv.Key);
+        foreach (var id in remove)
+        {
+            if (placed[id] != null) Destroy(placed[id]);
+            placed.Remove(id);
+        }
     }
 
     void Spawn(string id, Vector3 local, float rotY)
     {
-        if (placed.TryGetValue(id, out var old)) Destroy(old);
-        var prefab = devicePrefab;
-        foreach (var binding in devicePrefabs)
-        {
-            if (binding != null && binding.deviceId == id && binding.prefab != null)
-            {
-                prefab = binding.prefab;
-                break;
-            }
-        }
-        if (prefab == null)
-        {
-            Debug.LogError("No AR model prefab is configured for device " + id + ".");
-            return;
-        }
-
+        var prefab = PrefabFor(id);
+        if (prefab == null) { Debug.LogWarning("No prefab for " + id); return; }
+        if (placed.TryGetValue(id, out var old) && old != null) Destroy(old);
         var go = Instantiate(prefab, root);
         go.transform.localPosition = local;
         go.transform.localRotation = Quaternion.Euler(0f, rotY, 0f);
         placed[id] = go;
+        go.transform.localScale = Vector3.one * deviceScale;
     }
 
     public void Save()
@@ -119,6 +91,7 @@ public class PlacementManager : MonoBehaviour
         var list = new List<SavedDevice>();
         foreach (var kv in placed)
         {
+            if (kv.Value == null) continue;
             var t = kv.Value.transform;
             list.Add(new SavedDevice
             {
@@ -153,17 +126,16 @@ public class PlacementManager : MonoBehaviour
 
     public void ClearSave()
     {
-        foreach (var go in placed.Values) Destroy(go);
+        foreach (var go in placed.Values) if (go != null) Destroy(go);
         placed.Clear();
         if (File.Exists(FilePath)) File.Delete(FilePath);
     }
 
-    // Android rarely calls OnApplicationQuit, so save when the app goes to the background
     void OnApplicationPause(bool paused) { if (paused) Save(); }
 
     void Start()
     {
         Debug.Log("Save file: " + FilePath);
-        Load();   // TEMPORARY: remove when the marker calls Load() after alignment
+        if (loadLocalCache) Load();
     }
 }
